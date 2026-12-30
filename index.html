@@ -1,0 +1,760 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Field 3D reservoir model (empty template)</title>
+<script src="https://cdn.jsdelivr.net/npm/plotly.js-dist-min@2.35.2/plotly.min.js"></script>
+<style>
+:root{--bg:#fff;--fg:#1f2430;--mut:#5c6473;--bd:#d5d9e0;--card:#f5f6f8;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15181e;--fg:#e8eaee;--mut:#a3aab8;--bd:#333945;--card:#1e222a}}
+:root[data-theme="dark"]{--bg:#15181e;--fg:#e8eaee;--mut:#a3aab8;--bd:#333945;--card:#1e222a}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:1180px;margin:0 auto;padding:16px}
+h1{font-size:20px;margin:0 0 4px}.sub{color:var(--mut);margin:0 0 10px;font-size:13px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0;align-items:center}
+button{background:var(--card);color:var(--fg);border:1px solid var(--bd);border-radius:8px;padding:6px 11px;font:inherit;cursor:pointer}
+button.on{background:#1f6feb;border-color:#1f6feb;color:#fff}
+button.main.on{background:#0b3d91;border-color:#0b3d91}
+#plot{width:100%;height:640px;border:1px solid var(--bd);border-radius:10px;background:var(--card)}
+details{margin:12px 0;border:1px solid var(--bd);border-radius:10px;padding:8px 12px;background:var(--card)}summary{cursor:pointer;font-weight:600}
+.tw{overflow-x:auto;margin-top:8px}table{border-collapse:collapse;font-size:12.5px}td,th{border:1px solid var(--bd);padding:2px 5px;text-align:left;white-space:nowrap}th{background:var(--bg)}
+input[type=number],input[type=text],select,textarea{background:var(--bg);color:var(--fg);border:1px solid var(--bd);border-radius:5px;padding:2px 4px;font:inherit;font-size:12.5px}
+input.n{width:74px}input.t{width:140px}input.c{width:80px}textarea{width:100%;height:110px;box-sizing:border-box}
+.warn{font-size:12.5px;color:var(--mut);margin:4px 0}.leg{display:flex;flex-wrap:wrap;gap:14px;margin:8px 0;font-size:13px}.leg i{display:inline-block;width:14px;height:14px;border-radius:3px;margin-right:6px;vertical-align:-2px;border:1px solid var(--bd)}
+label.k{font-size:13px;display:inline-flex;gap:5px;align-items:center}
+.grp{border:1px solid var(--bd);border-radius:8px;padding:8px 10px;margin:8px 0}.sw{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;border:1px solid var(--bd);vertical-align:-1px}
+#start{position:fixed;inset:0;background:rgba(10,12,18,.62);display:none;align-items:center;justify-content:center;z-index:50}#start .card{background:var(--bg);color:var(--fg);border:1px solid var(--bd);border-radius:12px;padding:18px 22px;max-width:560px;width:92%}#start h2{margin:0 0 8px;font-size:18px}
+</style></head><body><div class="wrap">
+<h1>Field 3D reservoir model <span class="warn">(empty template, no data)</span></h1>
+<p class="sub">One engine for every field: each field keeps its own CRS, units, reservoir levels, wells, outline, faults, grids, logs and seismic images. Your work is autosaved in this browser and can be exported as a full project archive.</p>
+<div class="bar" id="fbar"><b>Field</b><select id="fsel"></select><button id="fnew">New / open field…</button><button id="fdup">Duplicate</button><button id="fdel">Delete field</button><button id="f_dig">Digitize from a map image…</button><button id="f_chk">Check data</button><button id="pexp">Export project archive</button><button id="pimp">Import archive / profile</button><button id="fprof">Export field profile</button><span id="savestat" class="warn"></span></div>
+<details id="fsetup"><summary>Field setup: coordinates, reservoir levels, structural grids, outline, boundaries and faults</summary><div id="fsb"></div></details>
+<div id="outnote" class="warn"></div><div id="chkout" class="warn"></div>
+<div class="bar" id="lay"></div><div class="bar" id="lvbar"></div><div class="bar" id="vw"></div>
+<div class="bar" id="cams"></div>
+<div class="bar"><label class="k">Zoom to well <select id="zw"></select></label><label class="k">Radius <input type="range" id="zr" min="0.5" max="8" step="0.5" value="2"><span id="zrv">2.0</span> km</label><button id="zgo">Zoom</button><button id="zfull">Full field</button><label class="k"><input type="checkbox" id="orth">Orthographic view</label><span class="warn">Tip: click a well marker to zoom to it.</span></div>
+<div class="bar"><span id="vel">Vertical exaggeration</span><input type="range" id="ve" min="1" max="60" step="1"><span id="vev"></span>
+ <label class="k">Smoothing (all views) <input type="range" id="sm" min="0" max="2.5" step="0.1" value="0.6"><span id="smv"></span> km</label>
+ <label class="k">Relief colours <select id="cr"><option value="map">Map palette (−3,300 to −4,800 m)</option><option value="fit">Fit to layer</option><option value="full">0 to −7,000 m</option></select></label>
+ <label class="k"><input type="checkbox" id="cc">Contours</label><select id="ci"><option>10</option><option>25</option><option selected>50</option><option>100</option></select><span class="warn">m</span>
+ <label class="k"><input type="checkbox" id="co" checked>Field outline</label><label class="k"><input type="checkbox" id="cb" checked>Boundaries</label><label class="k"><input type="checkbox" id="cf" checked>Faults</label><label class="k"><input type="checkbox" id="cpath" checked>Well paths</label><label class="k"><input type="checkbox" id="cpathv">incl. vertical</label><label class="k"><input type="checkbox" id="cl" checked>Well names</label></div>
+<div id="plot"></div><div id="srcnote" class="warn"></div><div id="err" class="warn"></div><div class="leg" id="leg"></div><div id="winfo"></div>
+<div class="bar" id="stackctl" style="display:none"><label class="k">Stack shows <select id="sk"><option value="thk">Thickness</option><option value="fac">Facies</option><option value="rel">Structural relief</option><option value="all">Thickness + facies + relief</option></select></label><label class="k">Layer spacing <input type="range" id="sg" min="1" max="10" step="0.5" value="4"><span id="sgv">4.0</span> km</label><label class="k"><input type="checkbox" id="ss" checked>3D shape (thickness / relief)</label><label class="k"><input type="checkbox" id="sp">Well paths and logs through the sheets</label><span class="warn">First level on top; the sheets never touch.</span></div>
+<div class="bar" id="logctl" style="display:none"><label class="k">Curve <select id="lc"><option value="">(auto)</option></select></label><label class="k">Ribbon width <input type="range" id="lw" min="0.2" max="2" step="0.1" value="0.8"><span id="lwv">0.8</span> km</label><label class="k"><input type="checkbox" id="ll" checked>Lithology column</label><label class="k"><input type="checkbox" id="lr" checked>Curve ribbon</label><label class="k"><input type="checkbox" id="lt" checked>Layer tops</label><label class="k"><input type="checkbox" id="lsf" checked>Reservoir top surfaces</label><label class="k"><input type="checkbox" id="lauto" checked>Auto-zoom to correlated wells</label><button id="lcalc">Show missing levels as calculated</button></div>
+<div id="logp" style="display:none"></div>
+<div id="corrp" style="display:none"><details open><summary>Well correlation panel (2D): logs, correlated reservoir tops and seismic</summary>
+<div class="bar"><label class="k">Wells in order <input id="chain" list="wnames" type="text" style="width:430px" placeholder="ZOHR-5, ZOHR-8, ZOHR-1_ST"></label><datalist id="wnames"></datalist><button id="call">All wells with logs</button><button id="cwe">Order W→E</button><button id="csn">Order S→N</button><label class="k">Flatten on <select id="fl"><option value="-1">None (TVDSS)</option><option value="0">R0 top</option><option value="1">R1 top</option><option value="2">R2 top</option><option value="3">R3 top</option></select></label><label class="k">Spacing <select id="csp"><option value="eq">Equal</option><option value="dist">True distance</option></select></label><label class="k">Horizontal zoom <input type="range" id="hz" min="0.5" max="4" step="0.1" value="1"></label><label class="k">Vertical zoom <input type="range" id="vz" min="0.5" max="4" step="0.1" value="1"></label><button id="zrs">Reset zoom</button></div>
+<div id="corrmsg" class="warn"></div><div id="corrwrap" style="overflow:auto;max-height:80vh"><div id="corr"></div></div>
+<div class="bar"><button id="sadd">Add seismic image line</button><label class="k"><input type="checkbox" id="sgl" checked>Show seismic images</label><span class="warn">Image overlay only (PNG/JPG placed between two wells by depth). This is not SEG-Y integration.</span></div><div class="tw" id="sl"></div></details></div>
+<input type="file" id="imgf" accept="image/*" style="display:none">
+<div id="seisp" style="display:none"><details open><summary>Seismic (reserved)</summary><p class="warn">This tab is reserved for your SEG-Y data. Best inputs: a cropped depth-domain subvolume (or arbitrary lines through wells) with CRS and header byte positions, the R0 to R3 horizon grids, and a time-depth table for each well. Nothing is loaded yet.</p></details></div>
+<details id="pathpanel"><summary>Well paths: deviated and horizontal wells (kick-off depth, inclination, azimuth, survey)</summary><div id="pathtbl"></div></details>
+<input type="file" id="lasf" accept=".las,.LAS,.txt" style="display:none"><input type="file" id="pfile" accept=".json,.txt" style="display:none"><input type="file" id="gridf" accept=".txt,.xyz,.csv,.dat,.asc" style="display:none"><input type="file" id="outf" accept=".txt,.csv" style="display:none"><input type="file" id="geof" accept=".txt,.csv" style="display:none">
+<input type="file" id="dg_file" accept="image/*" style="display:none">
+<div id="dig" style="display:none;position:fixed;inset:0;z-index:60;background:rgba(10,12,18,.72);overflow:auto"><div style="margin:18px auto;max-width:1120px;background:var(--bg);color:var(--fg);border:1px solid var(--bd);border-radius:12px;padding:14px">
+<h2 style="margin:0 0 6px;font-size:17px">Create or update a field from a base map image</h2><p class="warn">1) Load the map image. 2) Calibrate: type the X and Y of a point with known coordinates (for example an axis tick), choose "Calibration point", then click that point on the map; use at least 3 points that are not in a line. 3) Outline: auto-detect the coloured field area, or click vertices. 4) Wells: type a name, choose "Well", click the symbol. 5) Create. All coordinates follow the CRS and units you choose.</p>
+<div class="bar"><button id="dg_load">Load map image…</button><span id="dg_info" class="warn"></span></div>
+<div class="bar"><label class="k"><input type="radio" name="dg_mode" value="cal" checked>Calibration point</label><label class="k"><input type="radio" name="dg_mode" value="out">Outline vertex</label><label class="k"><input type="radio" name="dg_mode" value="well">Well</label> X <input class="n" id="dg_x" type="number"> Y <input class="n" id="dg_y" type="number"> Well name <input class="c" id="dg_n" type="text"> <button id="dg_auto">Auto-detect outline</button> colour threshold <input class="n" id="dg_thr" type="number" value="45"> <button id="dg_undo">Undo last</button><button id="dg_clear">Clear</button></div>
+<div style="overflow:auto;max-height:62vh;border:1px solid var(--bd)"><canvas id="dg_cv" style="cursor:crosshair"></canvas></div><div id="dg_lists" class="warn"></div>
+<div class="bar">Field name <input class="t" id="dg_fname" type="text" value="Field from map"> Domain <select id="dg_dom"><option value="carbonate">Carbonate</option><option value="clastic">Clastic</option><option value="both">Carbonate + clastic</option></select> Units <select id="dg_units"><option value="m">metres</option><option value="ft">feet</option></select> CRS <input class="t" style="width:220px" id="dg_crs" type="text" placeholder="e.g. WGS 84 / UTM zone 36N"> <label class="k"><input type="checkbox" id="dg_cur">Apply to the current field instead</label> <button id="dg_create">Create field from this map</button> <button id="dg_close">Close</button></div></div></div>
+<div id="start"><div class="card"><h2>Field 3D reservoir model</h2><p class="warn">Choose how to start. Both options use the same engine.</p>
+<p><button id="s_zohr">Open the Zohr project</button></p>
+<p><button id="s_dig">Create a new field from a base map image (outline and wells)…</button></p>
+<div class="grp"><b>Create a new, clean field project</b><br>Field name <input class="t" id="s_name" type="text" value="New field"> Domain <select id="s_domain"><option value="carbonate">Carbonate</option><option value="clastic">Clastic</option><option value="both">Carbonate + clastic</option></select> Units <select id="s_units"><option value="m">metres</option><option value="ft">feet</option></select><br>CRS / datum <input class="t" style="width:300px" id="s_crs" type="text" placeholder="e.g. WGS 84 / UTM zone 36N"><br><button id="s_new">Create field</button></div>
+<p><button id="s_imp">Import a saved project archive or field profile…</button> <button id="s_cancel" style="display:none">Cancel</button></p></div></div>
+<details open><summary>Well table (all layers): edit, add or paste wells; the maps redraw automatically</summary>
+<div class="bar"><button id="addw">Add well</button><button id="imp">Paste CSV…</button><button id="exp">Export CSV</button><button id="rst">Clear all wells</button></div>
+<div id="csvbox" style="display:none"><textarea id="csv" placeholder="name,X,Y,R0_thk,R0_fac,R0_top,R1_thk,R1_fac,R1_top,R2_thk,R2_fac,R2_top,R3_thk,R3_fac,R3_top&#10;ZOHR-20,738000,1138000,120,Pelagic,-4050,,,,,,,,,"></textarea><div class="bar"><button id="csvok">Add to table</button><button id="csvrep">Replace table</button><span class="warn">Facies words: Lagoonal, Tidal, Reefal, Pelagic. Blank = no data. Replaces the table.</span></div></div>
+<div class="tw" id="tbl"></div>
+<p class="warn">Well X/Y are read from the map image (about ±100 m); overwrite them with surveyed values when available. R0 thickness comes from the thesis; R0 facies carried over from your earlier sketch. R1 to R3 are empty for you to fill. Top-depth columns (0 to −7000 m; positive numbers are read as negative) drive the Structural relief views: the surface honours the depths you enter.</p></details>
+<p class="warn">Surfaces between wells are smooth distance-weighted transitions, not data contours, and do not use faults. Faults are digitized from the earlier map (approximate). Structural relief of R0 is read from the map’s colours and smoothed by the Smoothing slider (about ±50 to 100 m, poorest in the green zone); deeper tops are R0 plus cumulative thickness.</p>
+</div><script>
+const PRESET={"pal":[[0,"rgb(38,0,89)"],[0.0633,"rgb(38,0,89)"],[0.0667,"rgb(46,0,90)"],[0.1,"rgb(121,0,147)"],[0.1333,"rgb(191,1,202)"],[0.1667,"rgb(252,3,255)"],[0.2,"rgb(220,37,254)"],[0.2333,"rgb(186,66,255)"],[0.2667,"rgb(141,69,253)"],[0.3,"rgb(77,39,254)"],[0.3333,"rgb(12,7,255)"],[0.3667,"rgb(26,51,253)"],[0.4,"rgb(59,116,254)"],[0.4278,"rgb(82,175,253)"],[0.4667,"rgb(50,207,254)"],[0.5,"rgb(17,238,255)"],[0.5278,"rgb(0,238,227)"],[0.5667,"rgb(1,198,170)"],[0.6583,"rgb(0,159,113)"],[0.675,"rgb(1,192,61)"],[0.6917,"rgb(1,239,18)"],[0.7083,"rgb(47,205,3)"],[0.725,"rgb(127,127,3)"],[0.7355,"rgb(185,70,0)"],[0.7397,"rgb(222,31,0)"],[0.744,"rgb(255,22,2)"],[0.7972,"rgb(252,139,3)"],[0.8533,"rgb(254,250,7)"],[0.8867,"rgb(253,253,95)"],[0.92,"rgb(253,255,200)"],[1,"rgb(253,255,200)"]],"field":null};const DBNAME='fieldmodel_v3_empty';
+const PAL=PRESET.pal;
+let OUT=[],FLT=[],BND=[],OUTKIND='provisional',ORGX=0,ORGY=0,UF=1,UNIT='m',BBOX=[0,1,0,1],AXBOX=[0,1,0,1],GSZ=.2,GEOSIG='',GEOV=0,axX=null,axY=null;
+let WELLS=[],LAYERS=[],PROJECT=null,FIELD=null,CHAIN=[],SEISL=[],LOGAUTO=true;
+const LAYN=[],LAYS=[],LAYC=[],LAYPAL=['#1f77b4','#2ca02c','#ff7f0e','#9467bd','#d62728','#17becf','#8c564b','#e377c2','#7f7f7f','#bcbd22'];
+function relayer(){LAYN.length=0;LAYS.length=0;LAYC.length=0;LAYERS.forEach((La,i)=>{const nm=La.name||('L'+i);LAYS.push(nm);LAYN.push(nm+(La.level?' ('+La.level+')':''));LAYC.push(LAYPAL[i%LAYPAL.length])})}
+const NL=()=>LAYERS.length,LIDX=()=>LAYERS.map((_,i)=>i);
+const FAC=[],FW=[];
+function setFacies(list){FAC.length=0;FW.length=0;(list||[]).forEach(f=>{const hx=(f.color||'#999999').replace('#','');FAC.push([f.name,f.color||'#999999',[parseInt(hx.slice(0,2),16)||0,parseInt(hx.slice(2,4),16)||0,parseInt(hx.slice(4,6),16)||0]]);FW.push(f.name)})}
+// conventional colour codes: limestone blues, dolomite purple, evaporite pink, sandstone yellow, shale grey-green, coal black
+const FAC_CARB=[['Lagoonal','#52b788'],['Tidal','#4aa3df'],['Reefal','#f59e0b'],['Pelagic','#d9534f'],['Mudstone','#c6dbef'],['Wackestone','#9ecae1'],['Packstone','#6baed6'],['Grainstone','#2171b5'],['Boundstone / framestone','#fd8d3c'],['Rudstone / floatstone','#e6550d'],['Dolomite','#9e6bb5'],['Marl','#74c476'],['Evaporite','#f1a7d0'],['Breccia / megabreccia','#8c6d31'],['Slope / debris','#a1887f'],['Shoal / grain bank','#ffd54f'],['Open marine shelf','#26a69a'],['Basinal shale','#78909c']];
+const FAC_CLAS=[['Channel sandstone','#f5b041'],['Floodplain mud / silt','#a9cf8a'],['Shale / mudstone','#8fa89b'],['Conglomerate','#e67e22'],['Shoreface sandstone','#f7dc6f'],['Delta-front sandstone','#fad7a0'],['Mouth bar','#f0b27a'],['Turbidite channel','#e59866'],['Turbidite lobe','#f5cba7'],['Debrite / MTC','#a04000'],['Heterolithic (sand-mud)','#c8b560'],['Eolian sandstone','#f9e79f'],['Marine shale','#5d6d7e'],['Siltstone','#c9b78a'],['Coal / peat','#2c2c2c'],['Marsh / swamp','#7dcea0']];
+function faciesFor(dom){const mk=a=>a.map(x=>({name:x[0],color:x[1]}));if(dom==='clastic')return mk(FAC_CLAS);if(dom==='both'){const m=mk(FAC_CARB),seen=new Set(m.map(x=>x.name));mk(FAC_CLAS).forEach(x=>{if(!seen.has(x.name))m.push(x)});return m}return mk(FAC_CARB)}
+const TCS=[[0,'#6fa8dc'],[.3,'#5fb98a'],[.55,'#f3e57a'],[.8,'#f0a56a'],[1,'#d9534f']];
+function blankWell(n){return {n:'',x:NaN,y:NaN,s:true,t:Array(n).fill(null),f:Array(n).fill(-1),d:Array(n).fill(null),st:'Vertical',las:null,note:''}}
+function dw(n,x,y){const w=blankWell(NL());w.n=n;w.x=x;w.y=y;return w}
+const save=()=>touch();
+
+let L=0,V='thk',SM=.6,VE={thk:12,rel:3,log:3},CC=false,CI=50,SF=true,SL=true,SO=true,SB=true,CR='map';
+const cs=getComputedStyle(document.documentElement),FG=()=>cs.getPropertyValue('--fg')||'#222';
+// ---- geometry (km)
+function inside(u,v,poly){let c=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){const a=poly[i],b=poly[j];if(((a[1]>v)!=(b[1]>v))&&(u<(b[0]-a[0])*(v-a[1])/(b[1]-a[1])+a[0]))c=!c}return c}
+let STACKDX=0,GS=.2,GX0=0,GY0=0,NX=0,NY=0,XS=[],YS=[],IN=[],TRI={I:[],J:[],K:[]},GKEY='',FOC=null,CAMSAVE=null,RESETCAM=true,ORTH=false;
+const vi=(i,j)=>j*NX+i;
+const CELL=(i,j)=>i>=0&&j>=0&&i<NX-1&&j<NY-1&&IN[vi(i,j)]&&IN[vi(i+1,j)]&&IN[vi(i,j+1)]&&IN[vi(i+1,j+1)];
+function setGrid(x0,x1,y0,y1,gs){const key=[x0,x1,y0,y1,gs,GEOV].join();if(key===GKEY)return;GKEY=key;GS=gs;GX0=x0;GY0=y0;NX=Math.floor((x1-x0)/gs)+1;NY=Math.floor((y1-y0)/gs)+1;XS=[];YS=[];for(let i=0;i<NX;i++)XS.push(x0+i*gs);for(let j=0;j<NY;j++)YS.push(y0+j*gs);IN=[];for(let j=0;j<NY;j++)for(let i=0;i<NX;i++)IN.push(inside(XS[i],YS[j],OUT));TRI={I:[],J:[],K:[]};for(let j=0;j<NY-1;j++)for(let i=0;i<NX-1;i++)if(CELL(i,j)){const a=vi(i,j),b=a+1,d=a+NX,e=d+1;TRI.I.push(a,b);TRI.J.push(b,e);TRI.K.push(d,d)}}
+function applyGrid(){if(FOC){const r=FOC.r,gs=Math.max(.025,+(r/40).toFixed(3));setGrid(FOC.x-r,FOC.x+r,FOC.y-r,FOC.y+r,gs)}else setGrid(BBOX[0],BBOX[1],BBOX[2],BBOX[3],GSZ)}
+// ===================== geometry (field-specific) =====================
+const OUTC=()=>OUT.length?OUT.concat([OUT[0]]):[];
+function bbox(pts){if(!pts.length)return [0,1,0,1];let a=1e18,b=-1e18,c=1e18,d=-1e18;pts.forEach(p=>{if(p[0]<a)a=p[0];if(p[0]>b)b=p[0];if(p[1]<c)c=p[1];if(p[1]>d)d=p[1]});return [a,b,c,d]}
+function hull(pts){pts=pts.slice().sort((a,b)=>a[0]-b[0]||a[1]-b[1]);const cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]);const lo=[];for(const p of pts){while(lo.length>=2&&cr(lo[lo.length-2],lo[lo.length-1],p)<=0)lo.pop();lo.push(p)}const up=[];for(let i=pts.length-1;i>=0;i--){const p=pts[i];while(up.length>=2&&cr(up[up.length-2],up[up.length-1],p)<=0)up.pop();up.push(p)}up.pop();lo.pop();return lo.concat(up)}
+function niceStep(span){const c=[.1,.2,.25,.5,1,2,2.5,5,10,20,50,100];for(const v of c)if(span/v<=9)return v;return 200}
+function mkAx(title,lo,hi,off,step){const tv=[],tt=[];for(let k=Math.ceil(lo/step-1e-9)*step;k<=hi+1e-9;k+=step){tv.push(+k.toFixed(4));tt.push(Math.round(off+k*1000/UF).toLocaleString('en-US'))}return {title,tickvals:tv,ticktext:tt,range:[lo,hi],showgrid:true,zeroline:false,tickfont:{size:9}}}
+function setAxes(){axX=mkAx('X ('+UNIT+')',AXBOX[0],AXBOX[1],ORGX,niceStep(AXBOX[1]-AXBOX[0]));axY=mkAx('Y ('+UNIT+')',AXBOX[2],AXBOX[3],ORGY,niceStep(AXBOX[3]-AXBOX[2]))}
+function buildGeom(){const F=FIELD;if(!F)return;UNIT=(F.crs&&F.crs.units)||'m';UF=UNIT==='ft'?0.3048:1;
+ const wp=WELLS.filter(w=>isFinite(w.x)&&isFinite(w.y)).map(w=>[w.x,w.y]),o=F.outline||{kind:'provisional',buffer:1.5};
+ OUTKIND=(o.kind==='imported'&&o.poly&&o.poly.length>2)?'imported':'provisional';
+ const all=[];if(OUTKIND==='imported')o.poly.forEach(p=>all.push(p));(F.boundaries||[]).forEach(b=>b.poly.forEach(p=>all.push(p)));(F.faults||[]).forEach(f=>f.line.forEach(p=>all.push(p)));wp.forEach(p=>all.push(p));
+ if(!all.length){ORGX=0;ORGY=0}else{const bb=bbox(all);ORGX=Math.floor(bb[0]/1000)*1000;ORGY=Math.floor(bb[2]/1000)*1000}
+ const km=p=>[(p[0]-ORGX)*UF/1000,(p[1]-ORGY)*UF/1000];
+ if(OUTKIND==='imported')OUT=o.poly.map(km);else{const r=(o.buffer||1.5)*1000/UF,ring=[];wp.forEach(p=>{for(let a=0;a<24;a++){const t=a/24*2*Math.PI;ring.push([p[0]+r*Math.cos(t),p[1]+r*Math.sin(t)])}});OUT=ring.length>=3?hull(ring).map(km):[]}
+ BND=(F.boundaries||[]).map(b=>{const q=b.poly.map(km);return b.closed&&q.length>2?q.concat([q[0]]):q});
+ FLT=(F.faults||[]).map(f=>f.line.map(km));
+ const ob=bbox(OUT.length?OUT:wp.map(km));BBOX=[ob[0]-.3,ob[1]+.3,ob[2]-.3,ob[3]+.3];
+ const pts=[];OUT.forEach(p=>pts.push(p));BND.forEach(b=>b.forEach(p=>pts.push(p)));wp.forEach(p=>pts.push(km(p)));const ax=bbox(pts);AXBOX=[ax[0]-.5,ax[1]+.5,ax[2]-.5,ax[3]+.5];
+ GSZ=Math.max(.03,Math.min(.5,+(Math.max(BBOX[1]-BBOX[0],BBOX[3]-BBOX[2])/85).toFixed(3)));
+ const sig=JSON.stringify([OUT.length,OUT[0],OUT[OUT.length>>1],BBOX,GSZ,ORGX,ORGY,UF]);if(sig!==GEOSIG){GEOSIG=sig;GEOV++;setAxes()}}
+// ===================== structural grids (independent surfaces, field units) =====================
+function bufB64(ta){const u=new Uint8Array(ta.buffer,ta.byteOffset,ta.byteLength);let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(s)}
+function b64Buf(b,C){const bin=atob(b),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return new C(u.buffer)}
+function gridDecode(g){if(g.zf)return;let z;if(g.enc==='i16'){const a=b64Buf(g.b64,Int16Array);z=new Float32Array(a.length);for(let i=0;i<a.length;i++)z[i]=a[i]===-32768?NaN:a[i]}else z=b64Buf(g.b64,Float32Array).slice();
+ const n=g.nx*g.ny,q=[],seen=new Uint8Array(n);for(let k=0;k<n;k++)if(isFinite(z[k])){seen[k]=1;q.push(k)}
+ for(let h=0;h<q.length;h++){const k=q[h],i=k%g.nx,j=(k-i)/g.nx;[[1,0],[-1,0],[0,1],[0,-1]].forEach(d=>{const ii=i+d[0],jj=j+d[1];if(ii<0||jj<0||ii>=g.nx||jj>=g.ny)return;const kk=jj*g.nx+ii;if(!seen[kk]){seen[kk]=1;z[kk]=z[k];q.push(kk)}})}
+ g.zf=z}
+function gridSample(g,xk,yk){gridDecode(g);const X=ORGX+xk*1000/UF,Y=ORGY+yk*1000/UF,fi=(X-g.x0)/g.dx,fj=(Y-g.y0)/g.dy;let i=Math.floor(fi),j=Math.floor(fj);i=Math.max(0,Math.min(g.nx-2,i));j=Math.max(0,Math.min(g.ny-2,j));const tx=Math.max(0,Math.min(1,fi-i)),ty=Math.max(0,Math.min(1,fj-j)),z=g.zf,a=j*g.nx+i;return z[a]*(1-tx)*(1-ty)+z[a+1]*tx*(1-ty)+z[a+g.nx]*(1-tx)*ty+z[a+g.nx+1]*tx*ty}
+function parseXYZ(txt){const pts=[];txt.replace(/\r/g,'').split('\n').forEach(l=>{const t=l.trim();if(!t||/^[#~!\/]/.test(t))return;const p=t.split(/[\s,;]+/).map(Number);if(p.length>=3&&isFinite(p[0])&&isFinite(p[1])&&isFinite(p[2]))pts.push([p[0],p[1],p[2]])});return pts}
+function isRegAxis(a){if(a.length<2)return false;const d=(a[a.length-1]-a[0])/(a.length-1);let ok=0;for(let i=1;i<a.length;i++)if(Math.abs((a[i]-a[i-1])-d)<=Math.abs(d)*.02)ok++;return ok>=(a.length-1)*.97}
+function gridFromXYZ(pts){if(pts.length<4)throw new Error('At least 4 numeric X Y Z rows are needed.');
+ const r2=v=>Math.round(v*100)/100,xs=[...new Set(pts.map(p=>r2(p[0])))].sort((a,b)=>a-b),ys=[...new Set(pts.map(p=>r2(p[1])))].sort((a,b)=>a-b);let x0,y0,dx,dy,nx,ny,z,kind='regular';
+ if(xs.length>1&&ys.length>1&&xs.length*ys.length<=pts.length*1.05&&xs.length*ys.length<=4e6&&isRegAxis(xs)&&isRegAxis(ys)){
+  nx=xs.length;ny=ys.length;x0=xs[0];y0=ys[0];dx=(xs[nx-1]-x0)/(nx-1);dy=(ys[ny-1]-y0)/(ny-1);z=new Float32Array(nx*ny).fill(NaN);
+  pts.forEach(p=>{const i=Math.round((p[0]-x0)/dx),j=Math.round((p[1]-y0)/dy);if(i>=0&&j>=0&&i<nx&&j<ny)z[j*nx+i]=p[2]})}
+ else{kind='scattered';const b=bbox(pts),cell=Math.max(b[1]-b[0],b[3]-b[2])/120;if(!(cell>0))throw new Error('The XYZ points have no spatial extent.');
+  nx=Math.floor((b[1]-b[0])/cell)+1;ny=Math.floor((b[3]-b[2])/cell)+1;x0=b[0];y0=b[2];dx=cell;dy=cell;z=new Float32Array(nx*ny).fill(NaN);
+  const H=new Map();pts.forEach(p=>{const k=Math.floor((p[0]-x0)/cell)+','+Math.floor((p[1]-y0)/cell);let a=H.get(k);if(!a){a=[];H.set(k,a)}a.push(p)});
+  for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const X=x0+i*dx,Y=y0+j*dy;let found=[];for(let R=1;R<=4&&found.length<4;R++){found=[];for(let a=i-R;a<=i+R;a++)for(let c=j-R;c<=j+R;c++){const q=H.get(a+','+c);if(q)for(const p of q)found.push(p)}}
+   if(found.length){let num=0,den=0;found.forEach(p=>{const w=1/((p[0]-X)**2+(p[1]-Y)**2+1e-6*cell*cell);num+=w*p[2];den+=w});z[j*nx+i]=num/den}}}
+ const v=[];const stp=Math.max(1,Math.floor(z.length/3000));for(let k=0;k<z.length;k+=stp)if(isFinite(z[k]))v.push(z[k]);v.sort((a,b)=>a-b);const med=v.length?v[v.length>>1]:0;let flipped=false;if(med>0){for(let k=0;k<z.length;k++)z[k]=-z[k];flipped=true}
+ let mn=1e18,mx=-1e18;for(let k=0;k<z.length;k++)if(isFinite(z[k])){if(z[k]<mn)mn=z[k];if(z[k]>mx)mx=z[k]}
+ return {x0,y0,dx,dy,nx,ny,enc:'f32',b64:bufB64(z),flipped,npts:pts.length,kind,min:mn,max:mx,name:''}}
+// ---- top surfaces: one explicit source per layer (never derived unless the user chooses it)
+function wellTops(l){return WELLS.filter(w=>w.s&&w.d[l]!=null&&isFinite(w.d[l])&&isFinite(w.x)&&isFinite(w.y)).map(w=>[wx(w),wy(w),+w.d[l]])}
+function topKind(l){const La=LAYERS[l];if(!La)return 'none';let src=La.src||'auto';if(src==='auto')src=La.grid?'grid':(wellTops(l).length?'wells':'none');if(src==='grid'&&!La.grid)src='none';return src}
+function honourFn(base,tops,radius){if(!tops.length)return base;const f=mkIDW(tops.map(p=>[p[0],p[1],p[2]-base(p[0],p[1])]),SM),r=radius||4;return (x,y)=>{let dm=1e9;for(const p of tops)dm=Math.min(dm,Math.hypot(x-p[0],y-p[1]));return base(x,y)+f(x,y)*Math.exp(-((dm/r)**2))}}
+function topSurf(l){const La=LAYERS[l],kind=topKind(l);if(kind==='none')return null;
+ if(kind==='grid'){const g=La.grid,base=(x,y)=>gridSample(g,x,y);return La.honour?honourFn(base,wellTops(l),La.radius):base}
+ if(kind==='wells'){const t=wellTops(l);return t.length?mkIDW(t,SM):null}
+ if(kind==='calc'){if(l===0)return null;const up=topSurf(l-1),tf=thkF(l-1);if(!up||!tf)return null;const base=(x,y)=>up(x,y)-tf(x,y);return La.honour?honourFn(base,wellTops(l),La.radius):base}
+ return null}
+function topNote(l){const k=topKind(l),La=LAYERS[l];return k==='grid'?'Imported structural grid'+(La.honour?' (adjusted to well tops)':' (independent of well tops)'):k==='wells'?'Interpolated from well tops':k==='calc'?'CALCULATED: top of '+LAYS[l-1]+' minus its interpolated thickness'+(La.honour?' (adjusted to well tops)':''):'no source selected'}
+
+// ---- smooth distance-weighted fields with successive correction (honours well values)
+function mkIDW(pts,s){const n=pts.length,s2=Math.max(s,.05)**2;if(!n)return null;
+ const base=(x,y,v)=>{let a=0,b=0;for(let i=0;i<n;i++){const dx=x-pts[i][0],dy=y-pts[i][1],w=1/(dx*dx+dy*dy+s2);a+=w*v[i];b+=w}return a/b};
+ const sets=[pts.map(p=>p[2])];
+ for(let k=0;k<5;k++){const r=pts.map((p,i)=>{let f=0;for(const st of sets)f+=base(p[0],p[1],st);return p[2]-f});sets.push(r)}
+ return (x,y)=>{let f=0;for(const st of sets)f+=base(x,y,st);return f}}
+const wpts=(k)=>WELLS.filter(w=>w.s&&w.t[L]!=null&&isFinite(w.t[L])&&isFinite(w.x)&&isFinite(w.y)).map(w=>[wx(w),wy(w),+w.t[L]]);
+const thkF=(l)=>{const p=WELLS.filter(w=>w.s&&w.t[l]!=null&&isFinite(w.t[l])).map(w=>[wx(w),wy(w),+w.t[l]]);const f=mkIDW(p,SM);return f?((x,y)=>Math.max(0,f(x,y))):null};
+const wx=w=>(w.x-ORGX)*UF/1000,wy=w=>(w.y-ORGY)*UF/1000;
+// ---- trace helpers
+function densify(line,step){const o=[];for(let i=0;i<line.length-1;i++){const a=line[i],b=line[i+1],n=Math.max(1,Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/step));for(let k=0;k<n;k++)o.push([a[0]+(b[0]-a[0])*k/n,a[1]+(b[1]-a[1])*k/n])}o.push(line[line.length-1]);return o}
+function lineTr(lines,zf,color,w,name){const x=[],y=[],z=[];lines.forEach(l=>{if(!l||l.length<2)return;densify(l,FOC?Math.max(.03,FOC.r/50):.25).forEach(p=>{if(FOC&&(Math.abs(p[0]-FOC.x)>FOC.r||Math.abs(p[1]-FOC.y)>FOC.r)){x.push(null);y.push(null);z.push(null);return}x.push(p[0]);y.push(p[1]);z.push(zf(p[0],p[1]))});x.push(null);y.push(null);z.push(null)});return {type:'scatter3d',mode:'lines',x,y,z,line:{color,width:w},hoverinfo:'skip',showlegend:false,name}}
+function common(zf,zo,wellTxt,opt){const tr=[];
+ if(SO&&OUT.length){const t=lineTr([OUTC()],(x,y)=>opt.outZ?opt.outZ(x,y):zf(x,y)+zo,FG(),5,'Field outline');if(OUTKIND==='provisional')t.line.dash='dash';tr.push(t)}
+ if(SB){const t=lineTr(BND,(x,y)=>opt.bndZ?opt.bndZ(x,y):0,FG(),4,'Block boundary');tr.push(t)}
+ if(SF)tr.push(lineTr(FLT,(x,y)=>zf(x,y)+zo*2,'#7a1f1f',4,'Faults'));
+ const ws=WELLS.filter(w=>isFinite(w.x)&&isFinite(w.y)&&(!FOC||(Math.abs(wx(w)-FOC.x)<=FOC.r&&Math.abs(wy(w)-FOC.y)<=FOC.r)));
+ tr.push({type:'scatter3d',name:'wells',mode:SL?'markers+text':'markers',x:ws.map(wx),y:ws.map(wy),z:ws.map(w=>zf(wx(w),wy(w))+zo*3),text:ws.map(w=>w.n),textposition:'top center',textfont:{size:10,color:FG()},
+  marker:{size:ws.map(w=>FOC&&FOC.well===w?9:5),color:ws.map(w=>wellTxt.has(w)?'#ffd400':'#b8bcc4'),line:{color:'#222',width:1.5}},hovertemplate:'%{customdata}<extra></extra>',customdata:ws.map(w=>w.n+'<br>X '+Math.round(w.x)+', Y '+Math.round(w.y)+'<br>'+wellTxt.txt(w)),showlegend:false});
+ if(PP)pathTraces(opt.pathZ||(()=>0),opt.pwin||null,PPV).forEach(t=>tr.push(t));
+ return tr}
+function smoothGrid(v,sig){if(!(sig>0))return v.slice();const R=Math.ceil(3*sig/GS),k=[];for(let a=-R;a<=R;a++)k.push(Math.exp(-((a*GS)**2)/(2*sig*sig)));
+ const n1=new Float64Array(NX*NY),d1=new Float64Array(NX*NY),out=new Array(NX*NY);
+ for(let j=0;j<NY;j++)for(let i=0;i<NX;i++){let a=0,b=0;for(let q=-R;q<=R;q++){const ii=i+q;if(ii<0||ii>=NX)continue;const id=vi(ii,j);if(!IN[id])continue;const w=k[q+R];a+=w*v[id];b+=w}n1[vi(i,j)]=a;d1[vi(i,j)]=b}
+ for(let j=0;j<NY;j++)for(let i=0;i<NX;i++){let a=0,b=0;for(let q=-R;q<=R;q++){const jj=j+q;if(jj<0||jj>=NY)continue;const w=k[q+R],id=vi(i,jj);a+=w*n1[id];b+=w*d1[id]}out[vi(i,j)]=b>1e-9?a/b:v[vi(i,j)]}
+ return out}
+function sampleGrid(v,x,y){const fi=Math.max(0,Math.min(NX-1.001,(x-GX0)/GS)),fj=Math.max(0,Math.min(NY-1.001,(y-GY0)/GS)),i=Math.floor(fi),j=Math.floor(fj),tx=fi-i,ty=fj-j;
+ return v[vi(i,j)]*(1-tx)*(1-ty)+v[vi(i+1,j)]*tx*(1-ty)+v[vi(i,j+1)]*(1-tx)*ty+v[vi(i+1,j+1)]*tx*ty}
+function slab(Zv,val,zbase,cmin,cmax,cs){const X=[],Y=[],I=[],J=[],K=[],In=[],Zw=[];
+ const add=(a,b)=>{const base=X.length;[[a,1],[b,1],[a,0],[b,0]].forEach(q=>{const k=q[0];X.push(XS[k%NX]);Y.push(YS[Math.floor(k/NX)]);Zw.push(q[1]?Zv[k]:zbase);In.push(val[k])});I.push(base,base);J.push(base+1,base+3);K.push(base+3,base+2)};
+ for(let j=0;j<NY-1;j++)for(let i=0;i<NX-1;i++){if(!CELL(i,j))continue;if(!CELL(i-1,j))add(vi(i,j),vi(i,j+1));if(!CELL(i+1,j))add(vi(i+1,j),vi(i+1,j+1));if(!CELL(i,j-1))add(vi(i,j),vi(i+1,j));if(!CELL(i,j+1))add(vi(i,j+1),vi(i+1,j+1))}
+ const bx=[],by=[];for(let j=0;j<NY;j++)for(let i=0;i<NX;i++){bx.push(XS[i]);by.push(YS[j])}
+ return [{type:'mesh3d',x:X,y:Y,z:Zw,i:I,j:J,k:K,intensity:In,cmin,cmax,colorscale:cs,showscale:false,flatshading:true,hoverinfo:'skip',lighting:{ambient:.85,diffuse:.4}},
+  {type:'mesh3d',x:bx,y:by,z:bx.map(()=>zbase),i:TRI.I,j:TRI.J,k:TRI.K,color:'#9aa0a8',hoverinfo:'skip',lighting:{ambient:.9,diffuse:.2}}]}
+let ZAX={visible:false};const ZOFF=.02;
+function viewThk(){const f=mkIDW(wpts(),SM);const withData=new Set(WELLS.filter(w=>w.s&&w.t[L]!=null&&isFinite(w.t[L])));
+ const E=document.getElementById('err');
+ const info={has:w=>withData.has(w),txt:w=>w.t[L]!=null&&isFinite(w.t[L])?(LAYN[L]+' thickness '+(+w.t[L]).toFixed(1)+' m'):'no '+LAYN[L]+' thickness'};
+ if(!f){E.textContent='No '+LAYN[L]+' thickness values yet. Enter thickness for at least one well in the table.';return common(()=>0,ZOFF,info,{})}
+ const Wmax=Math.max(1,...wpts().map(p=>p[2])),ve=VE.thk/1000,val=[],X=[],Y=[],Z=[];let mx=0;for(let j=0;j<NY;j++)for(let i=0;i<NX;i++){const v=f(XS[i],YS[j]);val.push(v<0?0:v);mx=Math.max(mx,v);X.push(XS[i]);Y.push(YS[j]);Z.push((v<0?0:v)*ve)}
+ const tr=[{type:'mesh3d',x:X,y:Y,z:Z,i:TRI.I,j:TRI.J,k:TRI.K,intensity:val,cmin:0,cmax:Wmax,colorscale:TCS,showscale:true,colorbar:{title:{text:LAYN[L]+' thickness (m)'},len:.5,thickness:12},flatshading:false,lighting:{ambient:.7,diffuse:.6},hoverinfo:'skip'}];
+ tr.push({type:'mesh3d',x:X,y:Y,z:X.map(()=>0),i:TRI.I,j:TRI.J,k:TRI.K,color:'#9aa0a8',hoverinfo:'skip',lighting:{ambient:.9,diffuse:.2}});
+ const wx_=[],wy_=[],wz_=[],wi_=[];const add=(a,b,c,d)=>{const base=wx_.length;[[a,1],[b,1],[a,0],[b,0]].forEach(q=>{const k=q[0];wx_.push(X[k]);wy_.push(Y[k]);wz_.push(q[1]?Z[k]:0);wi_.push(val[k])});wI.push(base,base);wJ.push(base+1,base+3);wK.push(base+3,base+2)};
+ const wI=[],wJ=[],wK=[];for(let j=0;j<NY-1;j++)for(let i=0;i<NX-1;i++){if(!CELL(i,j))continue;
+  if(!CELL(i-1,j))add(vi(i,j),vi(i,j+1));if(!CELL(i+1,j))add(vi(i+1,j),vi(i+1,j+1));if(!CELL(i,j-1))add(vi(i,j),vi(i+1,j));if(!CELL(i,j+1))add(vi(i,j+1),vi(i+1,j+1))}
+ tr.push({type:'mesh3d',x:wx_,y:wy_,z:wz_,i:wI,j:wJ,k:wK,intensity:wi_,cmin:0,cmax:Wmax,colorscale:TCS,showscale:false,flatshading:true,hoverinfo:'skip',lighting:{ambient:.85,diffuse:.4}});
+ const zf=(x,y)=>Math.max(0,f(x,y))*ve;
+ tr.push(...common(zf,ZOFF,info,{outZ:()=>0}));
+ const st={type:'scatter3d',mode:'lines',x:[],y:[],z:[],line:{color:'#222',width:3},hoverinfo:'skip',showlegend:false};
+ withData.forEach(w=>{st.x.push(wx(w),wx(w),null);st.y.push(wy(w),wy(w),null);st.z.push(0,zf(wx(w),wy(w)),null)});tr.push(st);
+ if(CC){const c=contourTr(val,CI,ve,FG());if(c)tr.push(c)}
+ return tr}
+function viewRel(){const E=document.getElementById('err'),df=topSurf(L);const info={has:w=>false,txt:w=>'depth read from map colours'};
+ if(!df){E.textContent='The top of '+LAYN[L]+' needs top-depth values for some wells in this layer, or thickness values for the layers above it. Enter them in the table.';return common(()=>0,ZOFF,{has:()=>false,txt:()=>''},{})}
+ const ve=VE.rel/1000,X=[],Y=[],raw=[];for(let j=0;j<NY;j++)for(let i=0;i<NX;i++){raw.push(df(XS[i],YS[j]));X.push(XS[i]);Y.push(YS[j])}
+ const val=smoothGrid(raw,SM),Z=val.map(d=>d*ve),sf=(x,y)=>sampleGrid(val,x,y);
+ const pal=PAL.map(p=>[p[0],p[1]]);let lo=-4800,hi=-3300,tv=[-4600,-4300,-4000,-3700,-3400];
+ if(CR==='fit'){lo=val.reduce((a,b)=>Math.min(a,b),1e9);hi=val.reduce((a,b)=>Math.max(a,b),-1e9);tv=undefined}else if(CR==='full'){lo=-7000;hi=0;tv=[-7000,-6000,-5000,-4000,-3000,-2000,-1000,0]}
+ {const tvz=[],ttz=[];for(let d=Math.ceil(val.reduce((a,b)=>Math.min(a,b),1e9)/250)*250;d<=val.reduce((a,b)=>Math.max(a,b),-1e9);d+=250){tvz.push(d*ve);ttz.push(String(d))}ZAX={visible:true,title:{text:'Depth (m)'},tickvals:tvz,ticktext:ttz,tickfont:{size:9},showgrid:true}}
+ const tr=[{type:'mesh3d',x:X,y:Y,z:Z,i:TRI.I,j:TRI.J,k:TRI.K,intensity:val,cmin:lo,cmax:hi,colorscale:pal,showscale:true,colorbar:{title:{text:'Top of '+LAYN[L]+' (m)'},tickvals:tv,len:.55,thickness:12},flatshading:false,lighting:{ambient:.75,diffuse:.5},hoverinfo:'skip'}];
+ const zb=(val.reduce((a,b)=>Math.min(a,b),1e9)-120)*ve;tr.push(...slab(Z,val,zb,lo,hi,pal));
+ tr.push(...common((x,y)=>sf(x,y)*ve,ZOFF,{has:()=>true,txt:w=>'top '+LAYN[L]+' ≈ '+Math.round(sf(wx(w),wy(w)))+' m'},{bndZ:()=>zb,pathZ:(x,y,t)=>t*ve,pwin:[val.reduce((a,b)=>Math.max(a,b),-1e9)+150,val.reduce((a,b)=>Math.min(a,b),1e9)-350]}));if(CC){const c=contourTr(val,CI,ve,FG());if(c)tr.push(c)}return tr}
+function viewFac(){const ws=WELLS.filter(w=>w.s&&w.f[L]>=0&&isFinite(w.x)&&isFinite(w.y)),E=document.getElementById('err');
+ const info={has:w=>w.f[L]>=0,txt:w=>w.f[L]>=0?FAC[w.f[L]][0]:'no '+LAYN[L]+' facies'};
+ if(!ws.length){E.textContent='No '+LAYN[L]+' facies selected yet. Choose a setting for at least one well in the table.';return common(()=>0,ZOFF,info,{})}
+ const s2=Math.max(SM,.05)**2,X=[],Y=[],Z=[],C=[];
+ for(let j=0;j<NY;j++)for(let i=0;i<NX;i++){const x=XS[i],y=YS[j];let r=0,g=0,b=0,sw=0;for(const w of ws){const dx=x-wx(w),dy=y-wy(w),wt=1/(dx*dx+dy*dy+s2),c=FAC[w.f[L]][2];r+=wt*c[0];g+=wt*c[1];b+=wt*c[2];sw+=wt}
+  X.push(x);Y.push(y);Z.push(0);C.push('rgb('+Math.round(r/sw)+','+Math.round(g/sw)+','+Math.round(b/sw)+')')}
+ const tr=[{type:'mesh3d',x:X,y:Y,z:Z,i:TRI.I,j:TRI.J,k:TRI.K,vertexcolor:C,flatshading:true,lighting:{ambient:1,diffuse:0,specular:0},hoverinfo:'skip'}];
+ tr.push(...common(()=>0,ZOFF,info,{}));return tr}
+
+// ===================== well paths (deviated and horizontal wells) =====================
+const D2R=Math.PI/180,nn=v=>(v===''||v==null||!isFinite(+v))?null:+v;
+const LV=l=>!(FIELD&&FIELD.hidden&&FIELD.hidden.includes(l));
+function tvdssRaw(w,d){let v=d;if((w.lref||'MD')!=='TVDSS')v=d-(w.kb||0);return v>0?-v:v}
+function lasBottomT(w){return w.las?tvdssRaw(w,w.las.depth[w.las.n-1]):null}
+function mcl(st,dm,i2,a2){const i1=st.i,a1=st.a,cb=Math.cos(i2-i1)-Math.sin(i1)*Math.sin(i2)*(1-Math.cos(a2-a1)),beta=Math.acos(Math.max(-1,Math.min(1,cb))),rf=beta<1e-6?1:Math.tan(beta/2)/(beta/2);
+ st.n+=dm/2*(Math.sin(i1)*Math.cos(a1)+Math.sin(i2)*Math.cos(a2))*rf;st.e+=dm/2*(Math.sin(i1)*Math.sin(a1)+Math.sin(i2)*Math.sin(a2))*rf;st.tv+=dm/2*(Math.cos(i1)+Math.cos(i2))*rf;st.m+=dm;st.i=i2;st.a=a2}
+function buildPath(w){const kb=+w.kb||0,az0=(nn(w.azi)||0)*D2R,st={m:0,tv:0,e:0,n:0,i:0,a:az0};let md=[0],tvk=[0],E=[0],N=[0];const rec=()=>{md.push(st.m);tvk.push(st.tv);E.push(st.e);N.push(st.n)};
+ if(w.sv&&w.sv.length>1){const sv=w.sv.slice().sort((p,q)=>p[0]-q[0]);st.m=sv[0][0];st.tv=sv[0][0];st.i=sv[0][1]*D2R;st.a=sv[0][2]*D2R;if(st.m>0)rec();for(let k=1;k<sv.length;k++){mcl(st,sv[k][0]-sv[k-1][0],sv[k][1]*D2R,sv[k][2]*D2R);rec()}}
+ else{const incF=w.st==='Horizontal'?(nn(w.inc)!=null?+w.inc:90):nn(w.inc);if(incF==null||incF<=0)return null;
+  const kopTV=kb+Math.abs(nn(w.kop)!=null?+w.kop:-300),bur=Math.max(.2,nn(w.bur)||3)*D2R/30,dm=10,incR=Math.min(incF,179)*D2R;let g=0;
+  while(st.tv<kopTV-1e-6&&g++<4000){const d=Math.min(dm,kopTV-st.tv);mcl(st,d,0,az0);rec()}
+  while(st.i<incR-1e-9&&g++<4000){const dI=Math.min(bur*dm,incR-st.i);mcl(st,dI/bur,st.i+dI,az0);rec()}
+  if(w.st==='Horizontal'){const L=nn(w.lat)!=null?Math.max(0,+w.lat):600;let done=0;while(done<L-1e-6&&g++<8000){const d=Math.min(dm,L-done);mcl(st,d,st.i,az0);rec();done+=d}}
+  else{const tdT=nn(w.td)!=null?-Math.abs(+w.td):(lasBottomT(w)!=null?lasBottomT(w):-4000),tdTV=kb-tdT;while(st.tv<tdTV-1e-6&&g++<8000){const d=Math.min(dm,(tdTV-st.tv)/Math.max(.05,Math.cos(st.i)));mcl(st,d,st.i,az0);rec()}}}
+ if(md.length<2)return null;const tvss=tvk.map(v=>kb-v);let e0=0,n0=0;const xd=nn(w.xyd);
+ if(xd!=null){const z=-Math.abs(xd);for(let i=0;i<tvss.length-1;i++){const a=tvss[i],b=tvss[i+1];if((a>=z&&b<=z)||(a<=z&&b>=z)){const f=a===b?0:(z-a)/(b-a);e0=E[i]+(E[i+1]-E[i])*f;n0=N[i]+(N[i+1]-N[i])*f;break}}}
+ return {md,tvss,e:E,n:N,e0,n0}}
+function getPath(w){if(!w||(w.st==='Vertical'&&!(w.sv&&w.sv.length>1)))return null;const key=[w.st,w.kop,w.inc,w.azi,w.bur,w.td,w.lat,w.xyd,w.kb,w.sv?w.sv.length:0,w.sv&&w.sv.length?w.sv[w.sv.length-1][0]:0,lasBottomT(w)].join('|');if(w._pk===key)return w._pp;let P=null;try{P=buildPath(w)}catch(e){P=null}w._pk=key;w._pp=P;return P}
+function ixOf(a,v){if(v<=a[0])return 0;if(v>=a[a.length-1])return a.length-1;let lo=0,hi=a.length-1;while(hi-lo>1){const m=(lo+hi)>>1;if(a[m]<=v)lo=m;else hi=m}return lo+(v-a[lo])/((a[hi]-a[lo])||1)}
+function lerpAt(a,fi){const i=Math.floor(fi),f=fi-i;return i>=a.length-1?a[a.length-1]:a[i]*(1-f)+a[i+1]*f}
+function ptAt(w,P,fi){return [wx(w)+(lerpAt(P.e,fi)-P.e0)/1000,wy(w)+(lerpAt(P.n,fi)-P.n0)/1000,lerpAt(P.tvss,fi)]}
+function fiAtT(P,z){for(let i=0;i<P.tvss.length-1;i++){const a=P.tvss[i],b=P.tvss[i+1];if((a>=z&&b<=z)||(a<=z&&b>=z)){return i+(a===b?0:(z-a)/(b-a))}}return z>P.tvss[0]?0:P.tvss.length-1}
+function tvdssOf(w,d){if((w.lref||'MD')==='MD'){const P=getPath(w);if(P)return lerpAt(P.tvss,ixOf(P.md,d))}return tvdssRaw(w,d)}
+function posAtT(w,z){const P=getPath(w);if(!P)return [wx(w),wy(w),z];const p=ptAt(w,P,fiAtT(P,z));return [p[0],p[1],z]}
+function logPos(w,d){const P=getPath(w);if(!P)return [wx(w),wy(w),tvdssOf(w,d)];if((w.lref||'MD')==='MD')return ptAt(w,P,ixOf(P.md,d));return posAtT(w,tvdssRaw(w,d))}
+function svInfo(w){const P=getPath(w);if(!P||!w.sv||w.sv.length<2)return '';const sv=w.sv.slice().sort((a,b)=>a[0]-b[0]);let mx=0,kop=null;sv.forEach(s=>{if(s[1]>mx)mx=s[1];if(kop==null&&s[1]>2)kop=s[0]});
+ return 'Max inclination '+mx.toFixed(1)+'°'+(kop!=null?'; kick-off near MD '+Math.round(kop)+' m (TVDSS '+Math.round(lerpAt(P.tvss,ixOf(P.md,kop)))+' m)':'; no kick-off detected')+'; end MD '+Math.round(sv[sv.length-1][0])+' m'}
+function zWindow(){let hi=-1e9,lo=1e9;const up=v=>{if(isFinite(v)){hi=Math.max(hi,v);lo=Math.min(lo,v)}};
+ LAYERS.forEach(La=>{if(La.grid&&La.grid.min!=null){up(La.grid.min);up(La.grid.max)}});
+ WELLS.forEach(w=>{LIDX().forEach(l=>{if(w.d[l]!=null)up(+w.d[l])});if(w.las){up(tvdssOf(w,w.las.depth[0]));up(tvdssOf(w,w.las.depth[w.las.n-1]))}});
+ if(!(hi>lo)){hi=-3300;lo=-4900}return [hi+150,lo-150]}
+function inWinW(w){return !FOC||(Math.abs(wx(w)-FOC.x)<=FOC.r+3&&Math.abs(wy(w)-FOC.y)<=FOC.r+3)}
+let PP=true,PPV=false;
+function pathTraces(pathZ,win,inclV){const tr=[],x=[],y=[],z=[],kx=[],ky=[],kz=[],kt=[],ex=[],ey=[],ez=[];
+ WELLS.forEach(w=>{if(!(isFinite(w.x)&&isFinite(w.y))||!inWinW(w))return;const P=getPath(w);if(!P&&!inclV)return;
+  let pts=P?P.md.map((_,i)=>ptAt(w,P,i)):[[wx(w),wy(w),win?win[0]:-100],[wx(w),wy(w),win?win[1]:-4000]];
+  if(win&&P)pts=pts.filter(p=>p[2]<=win[0]&&p[2]>=win[1]);if(pts.length<2)return;
+  pts.forEach(p=>{if(FOC&&(Math.abs(p[0]-FOC.x)>FOC.r||Math.abs(p[1]-FOC.y)>FOC.r)){x.push(null);y.push(null);z.push(null)}else{x.push(p[0]);y.push(p[1]);z.push(pathZ(p[0],p[1],p[2]))}});x.push(null);y.push(null);z.push(null);
+  if(P&&nn(w.kop)!=null){const kp=posAtT(w,-Math.abs(+w.kop));kx.push(kp[0]);ky.push(kp[1]);kz.push(pathZ(kp[0],kp[1],kp[2]));kt.push('KOP')}
+  const l=pts[pts.length-1];if(P){ex.push(l[0]);ey.push(l[1]);ez.push(pathZ(l[0],l[1],l[2]))}});
+ if(x.length)tr.push({type:'scatter3d',mode:'lines',x,y,z,line:{color:'#111',width:4},hoverinfo:'skip',showlegend:false,name:'paths'});
+ if(kx.length)tr.push({type:'scatter3d',mode:'markers+text',x:kx,y:ky,z:kz,text:kt,textposition:'top right',marker:{size:5,symbol:'diamond',color:'#ff7f0e',line:{color:'#222',width:1}},textfont:{size:9,color:FG()},hoverinfo:'skip',showlegend:false});
+ if(ex.length)tr.push({type:'scatter3d',mode:'markers',x:ex,y:ey,z:ez,marker:{size:4,symbol:'square',color:'#111'},hoverinfo:'skip',showlegend:false});
+ return tr}
+function pathPanel(){const el=document.getElementById('pathtbl');if(!el)return;const ws=WELLS.map((w,i)=>[w,i]).filter(p=>p[0].n&&p[0].st!=='Vertical');
+ if(!ws.length){el.innerHTML='<p class="warn">No deviated or horizontal wells yet. Set Status to Deviated or Horizontal in the well table to define a path here.</p>';return}
+ let h='<div class="tw"><table><tr><th>Well</th><th>Status</th><th>Kick-off depth (m TVDSS)</th><th>Inclination (°)</th><th>Azimuth (°)</th><th>Build rate (°/30 m)</th><th>End depth (m TVDSS)</th><th>Lateral length (m)</th><th>X,Y given at depth (m TVDSS)</th><th>Survey</th><th>Detected from survey</th></tr>';
+ ws.forEach(p=>{const w=p[0],r=p[1],sv=w.sv&&w.sv.length>1,inp=(k,ph,dis)=>`<td><input class="n" type="number" step="any" placeholder="${ph}" data-pr="${r}" data-k="${k}"${dis?' disabled':''} value="${w[k]==null?'':w[k]}"></td>`;
+  h+=`<tr><td>${esc(w.n)}</td><td>${w.st}</td>${inp('kop','e.g. -3000')}${inp('inc',w.st==='Horizontal'?'90':'e.g. 35')}${inp('azi','0 = north')}${inp('bur','3')}${inp('td','e.g. -4200',w.st==='Horizontal')}${inp('lat','600',w.st!=='Horizontal')}${inp('xyd','blank = surface')}<td><button data-sv="${r}">${sv?'Edit survey ('+w.sv.length+' stations)':'Paste survey'}</button></td><td class="warn">${esc(svInfo(w))}</td></tr>`});
+ h+='</table></div><div id="svbox" style="display:none"><b id="svname"></b><br><textarea id="svta" placeholder="MD, INC, AZI per line (metres from KB, degrees)"></textarea><br><button id="svok">Apply survey</button><button id="svclr">Remove survey</button></div><p class="warn">Without a survey the path is built as: vertical to the kick-off depth, build-up at the build rate to the inclination, then hold to the end depth (deviated) or for the lateral length (horizontal). If your X,Y is not the well head, give the depth at which it applies. A survey (minimum curvature) overrides the parameters.</p>';
+ el.innerHTML=h;
+ el.querySelectorAll('[data-pr]').forEach(i=>i.onchange=()=>{const w=WELLS[+i.dataset.pr],k=i.dataset.k;let v=nn(i.value);if(v!=null){if(k==='kop'||k==='td'||k==='xyd')v=-Math.abs(v);if(k==='inc')v=Math.max(0,Math.min(120,v));if(k==='azi')v=((v%360)+360)%360;if(k==='bur')v=Math.max(.2,v);if(k==='lat')v=Math.max(0,v);i.value=v}w[k]=v;save();pathPanel();draw()});
+ let cur=null;el.querySelectorAll('[data-sv]').forEach(b=>b.onclick=()=>{cur=WELLS[+b.dataset.sv];document.getElementById('svbox').style.display='block';document.getElementById('svname').textContent='Survey for '+cur.n;document.getElementById('svta').value=(cur.sv||[]).map(s=>s.join(', ')).join('\n')});
+ const ok=document.getElementById('svok');if(ok){ok.onclick=()=>{if(!cur)return;const rows=document.getElementById('svta').value.split(/\n/).map(l=>l.trim().split(/[,;\t ]+/).map(Number)).filter(a=>a.length>=3&&a.slice(0,3).every(isFinite));if(rows.length<2){document.getElementById('err').textContent='A survey needs at least 2 rows of MD, INC, AZI.';return}cur.sv=rows.map(a=>[a[0],a[1],a[2]]);save();pathPanel();draw()};document.getElementById('svclr').onclick=()=>{if(cur){cur.sv=null;save();pathPanel();draw()}}}}
+
+// ---- contours (marching squares on the display grid)
+function contourTr(val,step,ve,colour){const x=[],y=[],z=[];let mn=1e9,mx=-1e9;for(let k=0;k<val.length;k++){if(IN[k]){if(val[k]<mn)mn=val[k];if(val[k]>mx)mx=val[k]}}
+ if(!(mx>mn))return null;
+ for(let lv=Math.ceil(mn/step)*step;lv<=mx;lv+=step){for(let j=0;j<NY-1;j++)for(let i=0;i<NX-1;i++){if(!CELL(i,j))continue;const a=vi(i,j),c4=[[val[a],XS[i],YS[j]],[val[a+1],XS[i+1],YS[j]],[val[a+NX+1],XS[i+1],YS[j+1]],[val[a+NX],XS[i],YS[j+1]]],P=[];
+  for(let q=0;q<4;q++){const p=c4[q],r=c4[(q+1)%4];if((p[0]-lv)*(r[0]-lv)<0){const t=(lv-p[0])/(r[0]-p[0]);P.push([p[1]+(r[1]-p[1])*t,p[2]+(r[2]-p[2])*t])}}
+  for(let q=0;q+1<P.length;q+=2){x.push(P[q][0],P[q+1][0],null);y.push(P[q][1],P[q+1][1],null);const zz=lv*ve+ZOFF*.5;z.push(zz,zz,null)}}}
+ return {type:'scatter3d',mode:'lines',x,y,z,line:{color:colour,width:2},hoverinfo:'skip',showlegend:false,name:'Contours'}}
+// ---- stacked comparison of R0 to R3
+function gridXY(){const X=[],Y=[];for(let j=0;j<NY;j++)for(let i=0;i<NX;i++){X.push(XS[i]);Y.push(YS[j])}return [X,Y]}
+function layerFac(l){const ws=WELLS.filter(w=>w.s&&w.f[l]>=0&&isFinite(w.x)&&isFinite(w.y));if(!ws.length)return null;const s2=Math.max(SM,.05)**2,C=[];
+ for(let j=0;j<NY;j++)for(let i=0;i<NX;i++){const x=XS[i],y=YS[j];let r=0,g=0,b=0,sw=0;for(const w of ws){const dx=x-wx(w),dy=y-wy(w),wt=1/(dx*dx+dy*dy+s2),c=FAC[w.f[l]][2];r+=wt*c[0];g+=wt*c[1];b+=wt*c[2];sw+=wt}C.push('rgb('+Math.round(r/sw)+','+Math.round(g/sw)+','+Math.round(b/sw)+')')}return C}
+function layerThk(l){const f=thkF(l);if(!f)return null;const v=[];for(let j=0;j<NY;j++)for(let i=0;i<NX;i++)v.push(Math.max(0,f(XS[i],YS[j])));return v}
+function layerRel(l){const df=topSurf(l);if(!df)return null;const raw=[];for(let j=0;j<NY;j++)for(let i=0;i<NX;i++)raw.push(df(XS[i],YS[j]));return smoothGrid(raw,SM)}
+const stackKind=()=>document.getElementById('sk').value||'thk';
+function stackBuild(){const kinds=stackKind()==='all'?['thk','fac','rel']:[stackKind()],gap=+document.getElementById('sg').value||4,shapeOn=document.getElementById('ss').checked,E=document.getElementById('err'),[X0,Y]=gridXY(),tr=[];
+ const wSpan=FOC?2.6*FOC.r:(AXBOX[1]-AXBOX[0])*1.08;STACKDX=kinds.length>1?wSpan:0;const empties=new Set(),KN={thk:'Thickness',fac:'Facies',rel:'Structural relief'};
+ const DFs=LIDX().map(l=>topSurf(l));let gmax=1;WELLS.forEach(w=>{if(w.s)w.t.forEach(t=>{if(t!=null&&isFinite(t))gmax=Math.max(gmax,+t)})});
+ const ws=WELLS.filter(w=>isFinite(w.x)&&isFinite(w.y)&&(!FOC||(Math.abs(wx(w)-FOC.x)<=FOC.r&&Math.abs(wy(w)-FOC.y)<=FOC.r)));
+ const pin={type:'scatter3d',mode:'lines',x:[],y:[],z:[],line:{color:'#999',width:1},hoverinfo:'skip',showlegend:false};
+ const mk={type:'scatter3d',name:'wells',mode:(SL&&kinds.length===1)?'markers+text':'markers',x:[],y:[],z:[],text:[],textposition:'top center',textfont:{size:10,color:FG()},marker:{size:4,color:[],line:{color:'#222',width:1}},hovertemplate:'%{customdata}<extra></extra>',customdata:[],showlegend:false};
+ const labX=[],labY=[],labZ=[],labT=[];
+ kinds.forEach((kind,ki)=>{const xo=ki*wSpan,X=X0.map(v=>v+xo),single=kinds.length===1;
+  const data=LIDX().map(l=>kind==='thk'?layerThk(l):kind==='fac'?layerFac(l):layerRel(l));
+  let lo=-4800,hi=-3300;if(kind==='rel'){let mn=1e9,mx=-1e9;data.forEach(d=>{if(d)d.forEach(v=>{if(v<mn)mn=v;if(v>mx)mx=v})});if(CR==='fit'&&mx>mn){lo=mn;hi=mx}else if(CR==='full'){lo=-7000;hi=0}}
+  const shape=kind!=='fac'&&shapeOn;
+  for(let l=0;l<NL();l++){if(!LV(l))continue;const z0=-l*gap,d=data[l];let Z=X.map(()=>z0);const base={type:'mesh3d',x:X,y:Y,i:TRI.I,j:TRI.J,k:TRI.K,hoverinfo:'skip',showlegend:false};let mesh;
+   if(!d){mesh=Object.assign(base,{z:Z,color:'#cfd3da',opacity:.25,lighting:{ambient:1,diffuse:0}});empties.add(LAYS[l]+' '+KN[kind].toLowerCase())}
+   else if(kind==='fac')mesh=Object.assign(base,{z:Z,vertexcolor:d,flatshading:true,lighting:{ambient:1,diffuse:0,specular:0}});
+   else if(kind==='thk'){if(shape)Z=d.map(v=>z0+v/gmax*.7*gap);mesh=Object.assign(base,{z:Z,intensity:d,cmin:0,cmax:gmax,colorscale:TCS,showscale:single&&l===0,colorbar:{title:{text:'Thickness (m)'},len:.4,thickness:10},lighting:{ambient:.85,diffuse:.45}})}
+   else{if(shape)Z=d.map(v=>z0+((v-lo)/(hi-lo)-.5)*.7*gap);mesh=Object.assign(base,{z:Z,intensity:d,cmin:lo,cmax:hi,colorscale:PAL,showscale:single&&l===0,colorbar:{title:{text:'Top of layer (m)'},len:.4,thickness:10},lighting:{ambient:.85,diffuse:.45}})}
+   tr.push(mesh);
+   const ol=lineTr([OUTC()],()=>z0+.01,FG(),3,'outline');ol.x=ol.x.map(v=>v==null?null:v+xo);tr.push(ol);
+   if(SF&&d){const fl=lineTr(FLT,()=>z0+.02,'#7a1f1f',3,'Faults');fl.x=fl.x.map(v=>v==null?null:v+xo);tr.push(fl)}
+   labX.push((FOC?FOC.x-FOC.r:AXBOX[0])+xo);labY.push(FOC?FOC.y-FOC.r:AXBOX[2]);labZ.push(z0);labT.push(LAYS[l]+(d?'':' (no data)'));
+   ws.forEach(w=>{const has=kind==='thk'?(w.t[l]!=null&&isFinite(w.t[l])):kind==='fac'?w.f[l]>=0:(w.d[l]!=null&&isFinite(w.d[l]));mk.x.push(wx(w)+xo);mk.y.push(wy(w));mk.z.push(z0+.04);mk.text.push(l===0?w.n:'');mk.marker.color.push(has?'#ffd400':'#b8bcc4');mk.customdata.push(w.n+' · '+KN[kind]+' '+LAYN[l]+(has?' (value entered)':' (no value)'))})}
+  ws.forEach(w=>{pin.x.push(wx(w)+xo,wx(w)+xo,null);pin.y.push(wy(w),wy(w),null);pin.z.push(.35,-(NL()-1)*gap-.35,null)});stackWellTraces(gap,DFs,ws).forEach(t=>{shiftX(t,xo);tr.push(t)});
+  if(!single){labX.push(xo+(FOC?FOC.x:(AXBOX[0]+AXBOX[1])/2));labY.push(FOC?FOC.y-FOC.r*1.15:AXBOX[2]+0.1);labZ.push(2.8);labT.push('<b>'+KN[kind]+'</b>')}});
+ tr.push({type:'scatter3d',mode:'text',x:labX,y:labY,z:labZ,text:labT,textposition:labT.map(t=>t.startsWith('<b>')?'top center':'middle left'),textfont:{size:13,color:FG()},hoverinfo:'skip',showlegend:false});
+ tr.push(pin);tr.push(mk);
+ E.textContent=empties.size?'No data yet (grey sheets): '+[...empties].join(', ')+'.':'';
+ return tr}
+// ---- LAS import and well-log display
+const LITH=[['Calcite','#5b9bd5',/calc/i],['Dolomite','#b57edc',/dolo/i],['Quartz','#f2c94c',/quartz/i],['Clay','#8c6a45',/^vcl|kaol|clay|illit/i],['Anhydrite','#e879a8',/anhyd/i]];
+function parseLAS(txt){const lines=txt.replace(/\r/g,'').split('\n');let sec='',nullv=-9999,kb=null;const names=[],units=[],rows=[],measured=/measured depth/i.test(txt);
+ for(const raw of lines){const l=raw.trim();if(!l||l[0]==='#')continue;
+  if(l[0]==='~'){const u=l.toUpperCase();sec=/ASCII|DATA|^~A\b/.test(u)?'A':/CURVE|DEFINITION|^~C\b/.test(u)?'C':/PARAM|^~P\b/.test(u)?'P':/WELL|^~W\b/.test(u)?'W':'';continue}
+  if(sec==='A'){rows.push(l.split(/[\s,;]+/).map(Number))}
+  else if(sec==='C'){const m=l.match(/^([^\s.:]+(?:\[[^\]]*\])?)\s*\.\s*(\S*)/);if(m){names.push(m[1]);units.push(m[2])}}
+  else if(sec==='W'||sec==='P'){let m=l.match(/^NULL\s*\.\s*\S*\s+(-?[\d.]+)/i);if(m)nullv=+m[1];m=l.match(/^(KB|EKB)\s*\.\s*\S*\s+(-?[\d.]+)/i);if(m&&kb==null)kb=+m[2]}}
+ const nc=names.length,data=rows.filter(r=>r.length===nc);if(nc<2||!data.length)throw new Error('No readable curves or data found in this LAS file.');
+ const n=data.length,depth=new Float64Array(n),cur={};for(let c=1;c<nc;c++)cur[names[c]]=new Float32Array(n);
+ data.forEach((r,k)=>{depth[k]=r[0];for(let c=1;c<nc;c++){const v=r[c];cur[names[c]][k]=(v===nullv||v<=-9990||!isFinite(v))?NaN:v}});
+ const las={depth,cur,names:names.slice(1),units:units.slice(1),kb:kb==null?0:kb,measured,n};
+ lasLith(las);const pref=las.names.find(nm=>/pign|phie|phit|poro/i.test(nm))||las.names[0];las.curve=pref;return las}
+function lasCurveNames(){const set=new Set();WELLS.forEach(w=>{if(w.las)w.las.names.forEach(n=>set.add(n))});return [...set]}
+function fillLC(){const sel=document.getElementById('lc'),cur=sel.value;sel.innerHTML='<option value="">(auto)</option>'+lasCurveNames().map(n=>'<option>'+n+'</option>').join('');if(cur)sel.value=cur}
+let LASW=null;
+function logPanel(){const el=document.getElementById('logp');const ws=WELLS.map((w,i)=>[w,i]).filter(p=>p[0].n&&isFinite(p[0].x)&&isFinite(p[0].y));
+ let h='<details open><summary>Well logs: load LAS files (read in your browser), set depth reference, edit layer tops</summary><div class="tw"><table><tr><th>Well</th><th>Status</th><th>LAS</th><th>Depth reference</th><th>KB (m)</th><th>Curve</th>'+LAYS.map(n=>'<th>'+n+' top (m)</th>').join('')+'</tr>';
+ ws.forEach(p=>{const w=p[0],r=p[1],las=w.las;
+  h+='<tr><td>'+w.n+'</td><td><select data-lr="'+r+'" data-lc="st">'+['Vertical','Deviated','Horizontal'].map(o=>'<option'+(w.st===o?' selected':'')+'>'+o+'</option>').join('')+'</select></td>';
+  h+='<td><button data-load="'+r+'">'+(las?'Replace':'Load LAS')+'</button> <span class="warn">'+(las?(las.n+' samples, '+las.depth[0].toFixed(0)+' to '+las.depth[las.n-1].toFixed(0)+' m, '+las.names.length+' curves'+(las.measured&&w.lref==='TVDSS'?'; file says Measured Depth':'')):'none')+'</span></td>';
+  h+='<td><select data-lr="'+r+'" data-lc="lref">'+['TVDSS','TVD','MD'].map(o=>'<option'+((w.lref||'MD')===o?' selected':'')+'>'+o+'</option>').join('')+'</select></td><td><input class="n" type="number" data-lr="'+r+'" data-lc="kb" value="'+(w.kb==null?'':w.kb)+'"></td>';
+  h+='<td><select data-lr="'+r+'" data-lc="lcurve">'+(las?las.names.map(n=>'<option'+((w.lcurve||las.curve)===n?' selected':'')+'>'+n+'</option>').join(''):'<option>—</option>')+'</select></td>';
+  for(let l=0;l<NL();l++)h+='<td><input class="n" type="number" min="-7000" max="0" data-lr="'+r+'" data-lc="d'+l+'" value="'+(w.d[l]==null?'':w.d[l])+'"></td>';
+  h+='</tr>'});
+ el.innerHTML=h+'</table></div><p class="warn">Logs are drawn vertically at the well X/Y. For Deviated or Horizontal wells the position is approximate until a survey is added. Layer tops here are the same values as the top-depth columns in the main table.</p></details>';
+ el.querySelectorAll('[data-lc]').forEach(inp=>inp.onchange=()=>{const w=WELLS[+inp.dataset.lr],c=inp.dataset.lc;
+  if(c==='st')w.st=inp.value;else if(c==='lref')w.lref=inp.value;else if(c==='kb')w.kb=inp.value===''?0:+inp.value;else if(c==='lcurve')w.lcurve=inp.value;
+  else if(/^d\d+$/.test(c)){let v=inp.value===''?null:+inp.value;if(v!=null){if(v>0)v=-v;v=Math.max(-7000,v);inp.value=v}w.d[+c.slice(1)]=v}
+  save();draw()});
+ el.querySelectorAll('[data-load]').forEach(b=>b.onclick=()=>{LASW=WELLS[+b.dataset.load];document.getElementById('lasf').value='';document.getElementById('lasf').click()})}
+document.getElementById('lasf').onchange=ev=>{const f=ev.target.files&&ev.target.files[0];if(!f||!LASW)return;const w=LASW,rd=new FileReader();
+ rd.onload=()=>{try{const las=parseLAS(String(rd.result));w.las=las;w.kb=las.kb||w.kb||0;w.lref=las.measured?'MD':'TVDSS';w.lcurve=las.curve;if(!CHAIN.includes(w.n))CHAIN.push(w.n);syncChain();fillLC();logPanel();draw();document.getElementById('err').textContent=''}catch(e){document.getElementById('err').textContent='LAS not loaded: '+e.message}};
+ rd.readAsText(f)};
+// ===================== logs along wells (shared by Well logs and Stacked views) =====================
+function wellLogTraces(w,o){const las=w.las,tr=[];if(!las)return tr;const dz=Math.abs(las.depth[1]-las.depth[0])||.15,stride=Math.max(1,Math.round((o.step||1)/dz)),idx=[];for(let k=0;k<las.n;k+=stride)idx.push(k);
+ const P=idx.map(k=>{const q=logPos(w,las.depth[k]);return [q[0],q[1],o.zf(q[0],q[1],q[2])]}),inR=p=>o.zmax==null||(p[2]<=o.zmax&&p[2]>=o.zmin);
+ if(o.lith&&las.lith){const vx=[],vy=[],vz=[],vc=[],I=[],J=[],K=[];let prev=-1;
+  idx.forEach((k,m)=>{const li=las.lith[k],p=P[m],col=(li>=0&&inR(p))?LITH[li][1]:null,b=vx.length;vx.push(p[0]-o.hw,p[0]+o.hw,p[0],p[0]);vy.push(p[1],p[1],p[1]-o.hw,p[1]+o.hw);vz.push(p[2],p[2],p[2],p[2]);vc.push(col,col,col,col);
+   if(prev>=0&&col&&vc[prev]){I.push(prev,prev+1,prev+2,prev+2);J.push(prev+1,b+1,prev+3,b+3);K.push(b,b,b+2,b+2)}prev=b});
+  if(I.length)tr.push({type:'mesh3d',x:vx,y:vy,z:vz,i:I,j:J,k:K,vertexcolor:vc.map(c=>c||'#cccccc'),flatshading:true,lighting:{ambient:1,diffuse:0,specular:0},hoverinfo:'skip',showlegend:false})}
+ const cn=(o.sel&&las.cur[o.sel])?o.sel:(w.lcurve&&las.cur[w.lcurve]?w.lcurve:las.curve);
+ if(o.rib&&las.cur[cn]){const c=las.cur[cn],v=[];idx.forEach(k=>{if(isFinite(c[k]))v.push(c[k])});v.sort((a,b)=>a-b);
+  if(v.length>3){const lo=v[Math.floor(v.length*.02)],hi=v[Math.floor(v.length*.98)],sp=hi>lo?hi-lo:1,vx=[],vy=[],vz=[],vv=[],I=[],J=[],K=[],lx=[],ly=[],lz=[];let prev=-1;
+   idx.forEach((k,m)=>{const p=P[m];if(!isFinite(c[k])||!inR(p)){prev=-1;lx.push(null);ly.push(null);lz.push(null);return}const f=Math.max(0,Math.min(1,(c[k]-lo)/sp)),b=vx.length;
+    vx.push(p[0]+o.off,p[0]+o.off+o.lw*f);vy.push(p[1],p[1]);vz.push(p[2],p[2]);vv.push(c[k],c[k]);lx.push(p[0]+o.off+o.lw*f);ly.push(p[1]);lz.push(p[2]);
+    if(prev>=0){I.push(prev,prev+1);J.push(prev+1,b+1);K.push(b,b)}prev=b});
+   if(I.length){tr.push({type:'mesh3d',x:vx,y:vy,z:vz,i:I,j:J,k:K,intensity:vv,cmin:lo,cmax:hi,colorscale:'Viridis',showscale:false,flatshading:true,lighting:{ambient:1,diffuse:0},hoverinfo:'skip',showlegend:false});
+    tr.push({type:'scatter3d',mode:'lines',x:lx,y:ly,z:lz,line:{color:FG(),width:1.5},hoverinfo:'skip',showlegend:false})}}}
+ return tr}
+const topDepth=(w,l,df)=>(w.d[l]!=null&&isFinite(w.d[l]))?+w.d[l]:(df&&isFinite(w.x)&&isFinite(w.y)?df(wx(w),wy(w)):null);
+function logsBuild(){const ve=VE.log/1000,E=document.getElementById('err'),[X,Y]=gridXY(),tr=[],gt=id=>document.getElementById(id).checked,tops=gt('lt'),surf=gt('lsf'),lith=gt('ll'),rib=gt('lr'),sel=document.getElementById('lc').value,zf=(x,y,t)=>t*ve;
+ const lw=(+document.getElementById('lw').value||.8)*(FOC?Math.min(1,FOC.r/4):1),inWin=w=>!FOC||(Math.abs(wx(w)-FOC.x)<=FOC.r&&Math.abs(wy(w)-FOC.y)<=FOC.r),ws=WELLS.filter(w=>isFinite(w.x)&&isFinite(w.y)&&inWin(w)),missing=[],DF=LIDX().map(l=>topSurf(l));
+ for(let l=0;l<NL();l++){if(!LV(l))continue;const df=DF[l];if(!df){missing.push(LAYS[l]);continue}
+  if(surf){const raw=[];for(let j=0;j<NY;j++)for(let i=0;i<NX;i++)raw.push(df(XS[i],YS[j]));const val=smoothGrid(raw,SM);tr.push({type:'mesh3d',x:X,y:Y,z:val.map(v=>v*ve),i:TRI.I,j:TRI.J,k:TRI.K,color:LAYC[l],opacity:.28,hoverinfo:'skip',showlegend:false,lighting:{ambient:.9,diffuse:.3}})}}
+ let loaded=0;const hw=FOC?Math.max(.02,FOC.r*.03):.07,off=FOC?Math.max(.05,FOC.r*.06):.14;
+ ws.forEach(w=>{if(w.las){loaded++;wellLogTraces(w,{zf,hw,off,lw,lith,rib,sel,step:1}).forEach(t=>tr.push(t))}});
+ const a=FOC?Math.max(.08,FOC.r*.1):.3,cwl=chainWells().filter(inWin);
+ if(tops)for(let l=0;l<NL();l++){if(!LV(l))continue;const df=DF[l],x=[],y=[],z=[],tx=[],ty=[],tz=[],tt=[],fx=[],fy=[],fz=[];
+  ws.forEach(w=>{const d=topDepth(w,l,df);if(d==null)return;const q=posAtT(w,d);x.push(q[0]-a,q[0]+a,null);y.push(q[1],q[1],null);z.push(d*ve,d*ve,null);if(w.las){tx.push(q[0]+a);ty.push(q[1]);tz.push(d*ve);tt.push(LAYS[l])}});
+  cwl.forEach(w=>{const d=topDepth(w,l,df);if(d==null){fx.push(null);fy.push(null);fz.push(null);return}const q=posAtT(w,d);fx.push(q[0]);fy.push(q[1]);fz.push(d*ve)});
+  if(fx.filter(v=>v!=null).length>1)tr.push({type:'scatter3d',mode:'lines',x:fx,y:fy,z:fz,line:{color:LAYC[l],width:3,dash:'dash'},hoverinfo:'skip',showlegend:false});
+  if(x.length)tr.push({type:'scatter3d',mode:'lines',x,y,z,line:{color:LAYC[l],width:6},hoverinfo:'skip',showlegend:false});
+  if(tx.length)tr.push({type:'scatter3d',mode:'text',x:tx,y:ty,z:tz,text:tt,textposition:'middle right',textfont:{size:10,color:LAYC[l]},hoverinfo:'skip',showlegend:false})}
+ const zr=logRange(ws),zt=zr[0]*ve,zb=zr[1]*ve,pin={type:'scatter3d',mode:'lines',x:[],y:[],z:[],line:{color:'#888',width:2},hoverinfo:'skip',showlegend:false};
+ ws.forEach(w=>{if(!getPath(w)){pin.x.push(wx(w),wx(w),null);pin.y.push(wy(w),wy(w),null);pin.z.push(zt,zb,null)}});tr.push(pin);
+ pathTraces(zf,[zr[0],zr[1]],false).forEach(t=>tr.push(t));
+ tr.push({type:'scatter3d',name:'wells',mode:SL?'markers+text':'markers',x:ws.map(wx),y:ws.map(wy),z:ws.map(()=>zt),text:ws.map(w=>w.n),textposition:'top center',textfont:{size:10,color:FG()},marker:{size:5,color:ws.map(w=>w.las?'#ffd400':'#b8bcc4'),line:{color:'#222',width:1.5}},hovertemplate:'%{customdata}<extra></extra>',customdata:ws.map(w=>w.n+'<br>'+w.st+(w.las?' · log loaded':' · no log')),showlegend:false});
+ if(OUT.length)tr.push(lineTr([OUTC()],()=>zt,FG(),3,'outline'));if(SF)tr.push(lineTr(FLT,()=>zt,'#7a1f1f',3,'Faults'));
+ E.textContent=(loaded?'':'No LAS loaded yet. Use "Load LAS" in the well-log table below the map. ')+(missing.length?'Levels without a structural source are not drawn ('+missing.join(', ')+'): load a grid, enter well tops, or use "Show missing levels as calculated".':'');
+ return tr}
+function zStackMap(w,gap,DF){const pts=[];LIDX().forEach(l=>{if(!LV(l))return;const d=topDepth(w,l,DF[l]);if(d!=null)pts.push([d,-l*gap])});pts.sort((a,b)=>b[0]-a[0]);const m=[];pts.forEach(p=>{if(!m.length||p[0]<m[m.length-1][0]-1e-6)m.push(p)});
+ if(!m.length){const zw=zWindow();return t=>(t-zw[0])*gap/Math.max(300,zw[0]-zw[1])}
+ if(m.length===1){const d0=m[0][0],z0=m[0][1];return t=>z0+(t-d0)*gap/200}
+ return t=>{if(t>=m[0][0])return m[0][1]+(t-m[0][0])*gap/200
+  for(let i=0;i<m.length-1;i++){if(t<=m[i][0]&&t>=m[i+1][0]){const f=(t-m[i][0])/(m[i+1][0]-m[i][0]);return m[i][1]+f*(m[i+1][1]-m[i][1])}}
+  const b=m[m.length-1];return b[1]+(t-b[0])*gap/200}}
+function stackWellTraces(gap,DF,ws){const tr=[];if(!document.getElementById('sp').checked)return tr;const zlo=-(NL()-1)*gap-.5,zhi=.5,sel=document.getElementById('lc').value,zw=zWindow();
+ ws.forEach(w=>{const P=getPath(w);if(!P&&!w.las)return;const zm=zStackMap(w,gap,DF),zf=(x,y,t)=>zm(t);
+  let pts=P?P.md.map((_,i)=>ptAt(w,P,i)):[[wx(w),wy(w),zw[0]],[wx(w),wy(w),zw[1]]];pts=pts.map(p=>[p[0],p[1],zm(p[2])]).filter(p=>p[2]<=zhi&&p[2]>=zlo);
+  if(pts.length>1)tr.push({type:'scatter3d',mode:'lines',x:pts.map(p=>p[0]),y:pts.map(p=>p[1]),z:pts.map(p=>p[2]),line:{color:'#111',width:4},hoverinfo:'skip',showlegend:false});
+  if(w.las)wellLogTraces(w,{zf,hw:.09,off:.2,lw:.8,lith:true,rib:true,sel,step:2,zmin:zlo,zmax:zhi}).forEach(t=>tr.push(t))});
+ return tr}
+const shiftX=(t,xo)=>{if(t.x&&xo)t.x=t.x.map(v=>v==null?null:v+xo);return t};
+
+function seisBuild(){document.getElementById('err').textContent='The seismic tab is reserved. Load SEG-Y sections here once available.';return common(()=>0,ZOFF,{has:()=>false,txt:()=>''},{})}
+const logLeg=()=>{const a=[];if(WELLS.some(w=>w.las&&w.las.lith))LITH.forEach(l=>a.push([l[1],l[0]]));LAYC.forEach((c,i)=>a.push([c,LAYS[i]+' top / surface']));return a};
+const VIEWS={thk:{name:'Thickness',build:viewThk,vk:'thk',leg:()=>[['#6fa8dc','Least thickness'],['#5fb98a','Low to moderate'],['#f3e57a','Moderate to high'],['#d9534f','Greatest thickness']]},
+ fac:{name:'Facies',build:viewFac,vk:null,leg:()=>FAC.map(f=>[f[1],f[0]]).concat([['#b8bcc4','Well without data']])},
+ rel:{name:'Structural relief',build:viewRel,vk:'rel',leg:()=>CR!=='map'?[['rgb(253,255,200)','Shallow end of the chosen colour range'],['rgb(0,200,255)','Middle of range'],['rgb(38,0,89)','Deep end of range']]:[['rgb(253,255,200)','Shallowest (about −3,400 m)'],['rgb(255,22,2)','−3,500 to −3,700 m'],['rgb(0,180,140)','−3,800 to −4,000 m'],['rgb(0,200,255)','−4,050 to −4,150 m'],['rgb(30,60,255)','−4,200 to −4,350 m'],['rgb(200,0,220)','Deepest (below −4,450 m)']]},
+ stack:{name:'Stacked R0–R3',build:stackBuild,vk:null,leg:()=>{const k=stackKind();return k==='thk'?VIEWS.thk.leg():k==='fac'?VIEWS.fac.leg():k==='rel'?VIEWS.rel.leg():VIEWS.thk.leg().concat(VIEWS.fac.leg().slice(0,4),VIEWS.rel.leg())}},
+ logs:{name:'Well logs',build:logsBuild,vk:'log',leg:logLeg},
+ seis:{name:'Seismic (reserved)',build:seisBuild,vk:null,leg:()=>[]}};
+// ---- layout
+const CAMS={'Plan view':{x:.001,y:.001,z:2.8,up:{x:0,y:1,z:0}},'From SE':{x:1.5,y:-1.7,z:1.0},'From SW':{x:-1.5,y:-1.7,z:1.0},'From NE':{x:1.6,y:1.6,z:1.0},'Side from S':{x:0,y:-2.6,z:.35},'Side from E':{x:2.6,y:0,z:.35}};
+const DEFCAM={thk:{x:1.7,y:-1.9,z:.6},fac:{x:1.2,y:-1.8,z:1.4},rel:{x:1.7,y:-1.9,z:.8},stack:{x:.35,y:-2.5,z:.8},logs:{x:1.6,y:-1.9,z:.7},seis:{x:1.2,y:-1.8,z:1.4}};
+function draw(){touch();try{drawIn()}catch(e){document.getElementById('err').textContent='Display error: '+e.message}}
+function drawIn(){if(typeof Plotly==='undefined'){document.getElementById('err').textContent='The plotting library did not load.';return}
+ document.getElementById('err').textContent='';let _foc=FOC,_auto=false;if(V==='logs'&&!FOC&&LOGAUTO){const cw=chainWells().filter(w=>isFinite(w.x)&&isFinite(w.y));if(cw.length){const xs=cw.map(wx),ys=cw.map(wy),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);FOC={x:(x0+x1)/2,y:(y0+y1)/2,r:Math.max(2,Math.max(x1-x0,y1-y0)/2+1.5),well:cw[0]};_auto=true}}
+ ZAX={visible:false};STACKDX=0;buildGeom();applyGrid();const v=VIEWS[V],tr=v.build();updateNotes();
+ Plotly.react('plot',tr,{margin:{l:0,r:0,t:0,b:0},paper_bgcolor:'rgba(0,0,0,0)',font:{color:FG()},scene:{dragmode:'turntable',aspectmode:'data',xaxis:STACKDX?{visible:false,range:[FOC?FOC.x-FOC.r:AXBOX[0],(FOC?FOC.x+FOC.r:AXBOX[1])+2*STACKDX]}:FOC?mkAx('X ('+UNIT+')',FOC.x-FOC.r,FOC.x+FOC.r,ORGX,FOC.r<=1?.25:FOC.r<=2.5?.5:1):axX,yaxis:FOC?mkAx('Y ('+UNIT+')',FOC.y-FOC.r,FOC.y+FOC.r,ORGY,FOC.r<=1?.25:FOC.r<=2.5?.5:1):axY,zaxis:ZAX,camera:Object.assign({},(!RESETCAM&&CAMSAVE)?CAMSAVE:{eye:DEFCAM[V],up:{x:0,y:0,z:1}},{projection:{type:ORTH?'orthographic':'perspective'}})}},{responsive:true,displaylogo:false});
+ if(_auto)FOC=_foc;
+ RESETCAM=false;
+ {const gd=document.getElementById('plot');if(gd.on&&!gd._hk){gd._hk=1;gd.on('plotly_relayout',e=>{if(e&&e['scene.camera'])CAMSAVE=e['scene.camera']});gd.on('plotly_click',e=>{const p=e.points&&e.points[0];if(p&&p.data&&p.data.name==='wells'&&p.text){const w=WELLS.find(x=>x.n===p.text);if(w)zoomTo(w)}})}}
+ document.getElementById('leg').innerHTML=v.leg().map(l=>'<span><i style="background:'+l[0]+'"></i>'+l[1]+'</span>').join('');
+ document.querySelectorAll('#lay button').forEach(b=>b.classList.toggle('on',+b.dataset.k===L));document.querySelectorAll('#vw button').forEach(b=>b.classList.toggle('on',b.dataset.k===V));
+ const vs=document.getElementById('ve');vs.disabled=!v.vk;document.getElementById('vel').style.opacity=v.vk?1:.4;if(v.vk){vs.max=v.vk==='thk'?60:20;vs.value=VE[v.vk];document.getElementById('vev').textContent=VE[v.vk]+'×'}else document.getElementById('vev').textContent='n/a';
+ document.getElementById('stackctl').style.display=V==='stack'?'flex':'none';document.getElementById('logctl').style.display=V==='logs'?'flex':'none';document.getElementById('logp').style.display=V==='logs'?'block':'none';document.getElementById('seisp').style.display=V==='seis'?'block':'none';
+ winfo();drawCorr()}
+// ---- controls
+const vb=document.getElementById('vw');Object.keys(VIEWS).forEach(k=>{const b=document.createElement('button');b.textContent=VIEWS[k].name;b.dataset.k=k;b.onclick=()=>{V=k;RESETCAM=true;if(k==='logs')logPanel();draw()};vb.appendChild(b)});
+const cb=document.getElementById('cams');Object.keys(CAMS).forEach(k=>{const b=document.createElement('button');b.textContent=k;b.onclick=()=>{const c=CAMS[k];CAMSAVE={eye:{x:c.x,y:c.y,z:c.z},up:c.up||{x:0,y:0,z:1},center:{x:0,y:0,z:0}};Plotly.relayout('plot',{'scene.camera':Object.assign({},CAMSAVE,{projection:{type:ORTH?'orthographic':'perspective'}})})};cb.appendChild(b)});
+document.getElementById('ve').oninput=e=>{const k=VIEWS[V].vk;if(k){VE[k]=+e.target.value;document.getElementById('vev').textContent=VE[k]+'×';draw()}};
+document.getElementById('sm').oninput=e=>{SM=+e.target.value;document.getElementById('smv').textContent=SM.toFixed(1);draw()};document.getElementById('smv').textContent=SM.toFixed(1);
+document.getElementById('cc').onchange=e=>{CC=e.target.checked;draw()};document.getElementById('ci').onchange=e=>{CI=+e.target.value;draw()};
+['sk','ss','ll','lr','lt','lsf','lc'].forEach(id=>document.getElementById(id).onchange=()=>draw());
+document.getElementById('sg').oninput=e=>{document.getElementById('sgv').textContent=(+e.target.value).toFixed(1);draw()};document.getElementById('lw').oninput=e=>{document.getElementById('lwv').textContent=(+e.target.value).toFixed(1);draw()};
+document.getElementById('cr').onchange=e=>{CR=e.target.value;draw()};document.getElementById('co').onchange=e=>{SO=e.target.checked;draw()};document.getElementById('cb').onchange=e=>{SB=e.target.checked;draw()};document.getElementById('cf').onchange=e=>{SF=e.target.checked;draw()};document.getElementById('cl').onchange=e=>{SL=e.target.checked;draw()};
+// ---- 2D well correlation panel with seismic background
+function chainWells(){return CHAIN.map(n=>WELLS.find(w=>w.n===n)).filter(Boolean)}
+function syncChain(){const el=document.getElementById('chain');if(el)el.value=CHAIN.join(', ')}
+function fillWL(){const dl=document.getElementById('wnames');if(dl)dl.innerHTML=WELLS.filter(w=>w.n).map(w=>'<option value="'+w.n+'">').join('')}
+let WARPC={};
+function warpSeis(sl,eL,eR,tp,bt){const key=[sl.src.length,sl.src.slice(-60),eL.toFixed(1),eR.toFixed(1),tp,bt].join('|');if(WARPC[key])return WARPC[key];
+ if(WARPC[key]===undefined){WARPC[key]=null;const im=new Image();im.onload=()=>{const W=Math.min(im.width,1400),H=im.height,offs=i=>eL+(eR-eL)*((i+.5)/W);let mn=1e18,mx=-1e18;for(let i=0;i<W;i++){const o=offs(i);if(o<mn)mn=o;if(o>mx)mx=o}
+   const hi=tp-mn,lo=bt-mx,Hc=Math.max(2,Math.round((hi-lo)/(tp-bt)*H)),cv=document.createElement('canvas');cv.width=W;cv.height=Hc;const g=cv.getContext('2d');
+   for(let i=0;i<W;i++){const o=offs(i),y0=Math.round((hi-(tp-o))/(hi-lo)*Hc);g.drawImage(im,i*im.width/W,0,im.width/W,H,i,y0,1,H)}
+   WARPC[key]={url:cv.toDataURL('image/png'),hi,lo};drawCorr()};im.onerror=()=>{WARPC[key]={err:true}};im.src=sl.src}
+ return WARPC[key]}
+function fillFL(){const s=document.getElementById('fl');if(!s)return;const cur=s.value;s.innerHTML='<option value="-1">None (TVDSS)</option>'+LAYS.map((n,i)=>'<option value="'+i+'">'+esc(n)+' top</option>').join('');if(cur&&+cur<NL())s.value=cur}
+function drawCorr(){const box=document.getElementById('corrp'),gd=document.getElementById('corr'),msg=document.getElementById('corrmsg'),wrap=document.getElementById('corrwrap');if(V!=='logs'){box.style.display='none';return}box.style.display='block';if(typeof Plotly==='undefined')return;
+ const cw=chainWells();if(!cw.length){wrap.style.display='none';msg.textContent='Load a LAS file for a well, or type well names above, to build the correlation panel.';return}
+ wrap.style.display='block';const notes=[],DF=LIDX().map(l=>topSurf(l)),fl=+document.getElementById('fl').value,eq=document.getElementById('csp').value!=='dist',hz=+document.getElementById('hz').value||1,vz=+document.getElementById('vz').value||1;
+ const dists=[];for(let i=1;i<cw.length;i++)dists.push(Math.hypot(wx(cw[i])-wx(cw[i-1]),wy(cw[i])-wy(cw[i-1])));
+ const pos=[0];if(eq){cw.forEach((w,i)=>{pos[i]=i*1.5})}else{const pd=dists.filter(d=>d>.01),avg=pd.length?pd.reduce((a,b)=>a+b,0)/pd.length:1,mn=pd.length?Math.min(...pd):1,k=Math.max(1.5/avg,1.1/mn);for(let i=1;i<cw.length;i++)pos[i]=pos[i-1]+Math.max(dists[i-1],.02)*k}
+ const top=(w,l)=>(w.d[l]!=null&&isFinite(w.d[l]))?+w.d[l]:(DF[l]?DF[l](wx(w),wy(w)):null);
+ const off=cw.map(w=>{if(fl<0)return 0;const t=top(w,fl);return t==null?0:t});
+ if(fl>=0&&cw.some(w=>top(w,fl)==null))notes.push('Some wells have no '+LAYS[fl]+' top (enter it or load a structural source): they are not flattened.');
+ const tr=[],shapes=[],ann=[],images=[];let ymin=1e9,ymax=-1e9;const sel=document.getElementById('lc').value;
+ const cname=w=>(sel&&w.las&&w.las.cur[sel])?sel:(w.las?(w.lcurve&&w.las.cur[w.lcurve]?w.lcurve:w.las.curve):null);
+ const scale={};cw.forEach(w=>{const cn=cname(w);if(!cn)return;const v=[];for(let k=0;k<w.las.n;k+=8){const x=w.las.cur[cn][k];if(isFinite(x))v.push(x)}(scale[cn]=scale[cn]||[]).push(...v)});
+ Object.keys(scale).forEach(cn=>{const v=scale[cn].sort((a,b)=>a-b);scale[cn]=v.length>3?[v[Math.floor(v.length*.02)],v[Math.floor(v.length*.98)]]:[0,1]});
+ cw.forEach((w,i)=>{const p=pos[i],las=w.las;ann.push({x:p,y:1.0,xref:'x',yref:'paper',text:'<b>'+esc(w.n)+'</b><br>'+w.st,showarrow:false,yanchor:'bottom',font:{size:11,color:FG()}});
+  if(i>0)ann.push({x:(pos[i-1]+p)/2,y:1.0,xref:'x',yref:'paper',text:dists[i-1].toFixed(2)+' km',showarrow:false,yanchor:'bottom',yshift:-4,font:{size:10,color:'#7a8190'}});
+  if(!las)return;const stride=Math.max(1,Math.round(1/(Math.abs(las.depth[1]-las.depth[0])||.15))),Z=[],idx=[];for(let k=0;k<las.n;k+=stride){idx.push(k);Z.push(tvdssOf(w,las.depth[k])-off[i])}
+  if(Z.length){ymin=Math.min(ymin,Z[0],Z[Z.length-1]);ymax=Math.max(ymax,Z[0],Z[Z.length-1])}
+  if(las.lith){let run=-2,z0=0;idx.forEach((k,m)=>{const li=las.lith[k];if(li!==run){if(run>=0)shapes.push({type:'rect',xref:'x',yref:'y',x0:p-.5,x1:p-.08,y0:z0,y1:Z[m],fillcolor:LITH[run][1],line:{width:0},opacity:.9});run=li;z0=Z[m]}});if(run>=0)shapes.push({type:'rect',xref:'x',yref:'y',x0:p-.5,x1:p-.08,y0:z0,y1:Z[Z.length-1],fillcolor:LITH[run][1],line:{width:0},opacity:.9})}
+  const cn=cname(w);if(cn){const [lo,hi]=scale[cn],sp=hi>lo?hi-lo:1,base=p-.03,px=[],py=[],lx=[],ly=[],lv=[];let run=[];
+   const flush=()=>{if(run.length>1){run.forEach(q=>{px.push(q[0]);py.push(q[1])});px.push(base,base,null);py.push(run[run.length-1][1],run[0][1],null)}run=[]};
+   idx.forEach((k,m)=>{const v=las.cur[cn][k];if(isFinite(v)){const x=base+.5*Math.max(0,Math.min(1,(v-lo)/sp));run.push([x,Z[m]]);lx.push(x);ly.push(Z[m]);lv.push(v.toFixed(3))}else{flush();lx.push(null);ly.push(null);lv.push('')}});flush();
+   tr.push({type:'scatter',mode:'lines',x:px,y:py,fill:'toself',fillcolor:'rgba(31,119,180,.28)',line:{width:0},hoverinfo:'skip',showlegend:false});
+   tr.push({type:'scatter',mode:'lines',x:lx,y:ly,line:{color:'#1f77b4',width:1.2},text:lv,hovertemplate:esc(w.n)+' '+cn+' %{text}<br>%{y:.0f} m<extra></extra>',showlegend:false});
+   tr.push({type:'scatter',mode:'lines',x:[base,base],y:[Z[0],Z[Z.length-1]],line:{color:'#888',width:1},hoverinfo:'skip',showlegend:false})}});
+ for(let l=0;l<NL();l++){if(!LV(l))continue;const x=[],y=[];cw.forEach((w,i)=>{const t=top(w,l);if(t==null){x.push(null);y.push(null);return}const yy=t-off[i];ymin=Math.min(ymin,yy);ymax=Math.max(ymax,yy);x.push(pos[i]-.55,pos[i]+.55);y.push(yy,yy)});
+  if(y.filter(v=>v!=null).length)tr.push({type:'scatter',mode:'lines+markers',x,y,name:LAYS[l]+' top'+(topKind(l)==='calc'?' (calc.)':''),line:{color:LAYC[l],width:2.5},marker:{size:4},hovertemplate:LAYS[l]+' top %{y:.0f} m<extra></extra>'})}
+ const showS=document.getElementById('sgl').checked;
+ SEISL.forEach(sl=>{if(!sl.on||!sl.src||!showS)return;const nm='"'+sl.name+'"',iA=cw.findIndex(w=>w.n===sl.a),iB=cw.findIndex(w=>w.n===sl.b);
+  if(iA<0||iB<0||iA===iB){notes.push('Seismic image '+nm+': wells A and B must both be in the chain.');return}
+  const L0=pos[iA]<pos[iB]?iA:iB,R0=L0===iA?iB:iA,xa=pos[L0],xb=pos[R0],pad=(+sl.ext||0)/100*(xb-xa),tp=nn(sl.top),bt=nn(sl.bot),sx=xa-pad,sw=xb-xa+2*pad;
+  const stretch=why=>{images.push({source:sl.src,xref:'x',yref:'paper',x:sx,y:1,sizex:sw,sizey:1,xanchor:'left',yanchor:'top',sizing:'stretch',layer:'below',opacity:.95});notes.push('Seismic image '+nm+' is stretched between the wells over the full panel height ('+why+').')};
+  if(sl.domain==='twt'){stretch('time-domain image, no depth axis');return}
+  if(!(tp!=null&&bt!=null&&tp>bt)){stretch('no valid top and bottom depth');return}
+  if(fl<0){ymin=Math.min(ymin,bt);ymax=Math.max(ymax,tp);images.push({source:sl.src,xref:'x',yref:'y',x:sx,y:tp,sizex:sw,sizey:tp-bt,xanchor:'left',yanchor:'top',sizing:'stretch',layer:'below',opacity:.95});return}
+  const tL=top(cw[L0],fl),tR=top(cw[R0],fl);
+  if(tL==null||tR==null){stretch('not flattened: the '+LAYS[fl]+' top is missing at '+(tL==null?cw[L0].n:cw[R0].n));return}
+  const eL=tL+(tR-tL)*(-pad/(xb-xa)),eR=tL+(tR-tL)*((xb-xa+pad)/(xb-xa)),w2=warpSeis(sl,eL,eR,tp,bt);
+  if(!w2){notes.push('Preparing flattened seismic image '+nm+'…');return}if(w2.err){stretch('image could not be read');return}
+  ymin=Math.min(ymin,w2.lo);ymax=Math.max(ymax,w2.hi);images.push({source:w2.url,xref:'x',yref:'y',x:sx,y:w2.hi,sizex:sw,sizey:w2.hi-w2.lo,xanchor:'left',yanchor:'top',sizing:'stretch',layer:'below',opacity:.95});
+  notes.push('Seismic image '+nm+' is flattened on the '+LAYS[fl]+' top by shifting each column linearly between the two wells (assumes TVDSS depth).')});
+ if(!(ymax>ymin)){ymin=-4500;ymax=-3300}
+ const wpx=Math.max(wrap.clientWidth-6,(pos[pos.length-1]+2.2)*170*hz),hpx=Math.round(560*vz);gd.style.width=wpx+'px';gd.style.height=hpx+'px';
+ Plotly.react('corr',tr,{width:wpx,height:hpx,margin:{l:70,r:10,t:70,b:30},paper_bgcolor:'rgba(0,0,0,0)',plot_bgcolor:'rgba(128,128,128,0.06)',font:{color:FG()},shapes,annotations:ann,images,
+  xaxis:{visible:false,range:[-1,pos[pos.length-1]+1]},yaxis:{title:fl<0?'TVDSS (m)':'Depth below '+LAYS[fl]+' top (m)',range:[ymin-30,ymax+30],showgrid:true,gridcolor:'rgba(128,128,128,.25)',zeroline:false},showlegend:true,legend:{orientation:'h',y:-0.02}},{responsive:false,displaylogo:false,scrollZoom:true});
+ msg.textContent=notes.join(' ')}
+
+function seisPanel(){const el=document.getElementById('sl');if(!el)return;const names=WELLS.filter(w=>w.n).map(w=>w.n);
+ let h='<table><tr><th>On</th><th>Name</th><th>Well A</th><th>Well B</th><th>Image</th><th>Vertical domain</th><th>Top depth (m)</th><th>Bottom depth (m)</th><th>Extend beyond wells (%)</th><th></th></tr>';
+ SEISL.forEach((q,i)=>{const o=sel=>names.map(n=>'<option'+(n===sel?' selected':'')+'>'+esc(n)+'</option>').join('');
+  h+=`<tr><td><input type="checkbox" data-si="${i}" data-k="on"${q.on?' checked':''}></td><td><input class="t" type="text" data-si="${i}" data-k="name" value="${esc(q.name)}"></td><td><select data-si="${i}" data-k="a"><option></option>${o(q.a)}</select></td><td><select data-si="${i}" data-k="b"><option></option>${o(q.b)}</select></td><td><button data-simg="${i}">${q.src?'Replace image':'Load image'}</button></td><td><select data-si="${i}" data-k="domain"><option value="depth"${q.domain!=='twt'?' selected':''}>Depth, TVDSS (m)</option><option value="twt"${q.domain==='twt'?' selected':''}>Time, TWT (ms)</option></select></td><td><input class="n" type="number" data-si="${i}" data-k="top" value="${q.top==null?'':q.top}"></td><td><input class="n" type="number" data-si="${i}" data-k="bot" value="${q.bot==null?'':q.bot}"></td><td><input class="n" type="number" data-si="${i}" data-k="ext" value="${q.ext}"></td><td><button data-sdel="${i}">✕</button></td></tr>`});
+ el.innerHTML=h+'</table>';
+ el.querySelectorAll('[data-si]').forEach(inp=>inp.onchange=()=>{const q=SEISL[+inp.dataset.si],k=inp.dataset.k;q[k]=inp.type==='checkbox'?inp.checked:(inp.type==='number'?(inp.value===''?null:+inp.value):inp.value);save();drawCorr()});
+ el.querySelectorAll('[data-sdel]').forEach(b=>b.onclick=()=>{SEISL.splice(+b.dataset.sdel,1);save();seisPanel();drawCorr()});
+ el.querySelectorAll('[data-simg]').forEach(b=>b.onclick=()=>{window._si=+b.dataset.simg;const f=document.getElementById('imgf');f.value='';f.click()})}
+document.getElementById('imgf').onchange=ev=>{const f=ev.target.files&&ev.target.files[0],q=SEISL[window._si];if(!f||!q)return;const rd=new FileReader();rd.onload=()=>{q.src=String(rd.result);q.file=f.name;save();seisPanel();drawCorr()};rd.readAsDataURL(f)};
+document.getElementById('sadd').onclick=()=>{SEISL.push({on:true,name:'Line '+(SEISL.length+1),a:'',b:'',src:null,domain:'depth',top:-3200,bot:-4800,ext:0});save();seisPanel()};
+document.getElementById('sgl').onchange=()=>drawCorr();
+document.getElementById('chain').onchange=e=>{CHAIN.length=0;e.target.value.split(/[,;]+/).map(t=>t.trim()).filter(Boolean).forEach(n=>CHAIN.push(n));save();draw()};
+document.getElementById('call').onclick=()=>{CHAIN.length=0;WELLS.filter(w=>w.las).forEach(w=>CHAIN.push(w.n));syncChain();save();draw()};
+document.getElementById('cwe').onclick=()=>{const a=chainWells().sort((p,q)=>p.x-q.x).map(w=>w.n);CHAIN.length=0;a.forEach(n=>CHAIN.push(n));syncChain();save();draw()};
+document.getElementById('csn').onclick=()=>{const a=chainWells().sort((p,q)=>p.y-q.y).map(w=>w.n);CHAIN.length=0;a.forEach(n=>CHAIN.push(n));syncChain();save();draw()};
+document.getElementById('fl').onchange=()=>drawCorr();
+['csp','hz','vz'].forEach(id=>document.getElementById(id).oninput=()=>drawCorr());document.getElementById('csp').onchange=()=>drawCorr();
+document.getElementById('zrs').onclick=()=>{document.getElementById('hz').value=1;document.getElementById('vz').value=1;drawCorr()};
+function updateNotes(){const o=document.getElementById('outnote');if(o)o.textContent=(OUTKIND==='provisional'&&OUT.length)?'Outline: PROVISIONAL working extent around the wells (convex hull plus buffer), not a geological field boundary. Import the real outline in Field setup.':'';const s=document.getElementById('srcnote');if(s)s.textContent=(V==='rel'&&NL())?'Structural source for '+LAYS[L]+': '+topNote(L):''}
+function lasLith(las){const n=las.n,groups=LITH.map(Lh=>las.names.filter(nm=>Lh[2].test(nm)&&!/UNFLUSHED/i.test(nm)));if(groups.filter(g=>g.length).length>=2){const li=new Int8Array(n);for(let k=0;k<n;k++){let best=-1,bv=.02;groups.forEach((g,gi)=>{let m=-1;g.forEach(nm=>{const v=las.cur[nm][k];if(v>m)m=v});if(m>bv){bv=m;best=gi}});li[k]=best}las.lith=li}else las.lith=null}
+function logRange(ws){let mx=-1e9,mn=1e9;ws.forEach(w=>{if(w.las){const a=tvdssOf(w,w.las.depth[0]),b=tvdssOf(w,w.las.depth[w.las.n-1]);mx=Math.max(mx,a,b);mn=Math.min(mn,a,b)}LIDX().forEach(l=>{if(w.d[l]!=null&&isFinite(w.d[l])){mx=Math.max(mx,w.d[l]);mn=Math.min(mn,w.d[l])}})});
+ if(!(mx>mn)){LIDX().forEach(l=>{const df=topSurf(l);if(df)ws.forEach(w=>{const d=df(wx(w),wy(w));mx=Math.max(mx,d);mn=Math.min(mn,d)})})}
+ if(!(mx>mn))return [-3300,-4900];return [mx+60,mn-60]}
+
+// ---- zoom to well + well information panel
+function fillZW(){fillWL();if(V==='logs')logPanel();const sel=document.getElementById('zw'),cur=sel.value;sel.innerHTML=WELLS.filter(w=>w.n&&isFinite(w.x)&&isFinite(w.y)).map(w=>'<option>'+w.n+'</option>').join('');if(cur)sel.value=cur}
+function zoomTo(w){FOC={x:wx(w),y:wy(w),r:+document.getElementById('zr').value||2,well:w};document.getElementById('zw').value=w.n;RESETCAM=true;draw()}
+function fullField(){FOC=null;LOGAUTO=false;const c=document.getElementById('lauto');if(c)c.checked=false;RESETCAM=true;draw()}
+function facGuess(x,y){const s2=Math.max(SM,.05)**2,acc=[0,0,0,0];WELLS.forEach(w=>{if(w.s&&w.f[L]>=0&&isFinite(w.x)&&isFinite(w.y)){const dx=x-wx(w),dy=y-wy(w);acc[w.f[L]]+=1/(dx*dx+dy*dy+s2)}});const m=Math.max(...acc);return m>0?FW[acc.indexOf(m)]:null}
+function winfo(){const el=document.getElementById('winfo');if(!FOC){el.innerHTML='';return}
+ const w=WELLS.find(x=>x.n===FOC.well.n)||FOC.well;FOC.well=w;const x0=wx(w),y0=wy(w);
+ let h='<details open><summary>'+w.n+': X '+Math.round(w.x)+', Y '+Math.round(w.y)+' (zoom radius '+FOC.r.toFixed(1)+' km)</summary><div class="tw"><table><tr><th>Layer</th><th>Thickness (m)</th><th>Top depth (m)</th></tr>';
+ for(let l=0;l<NL();l++){const tf=thkF(l),ts=topSurf(l);
+  const t=w.t[l]!=null&&isFinite(w.t[l])?(+w.t[l]).toFixed(1):(tf?'≈ '+Math.round(tf(x0,y0)):'—');
+  const d=w.d[l]!=null&&isFinite(w.d[l])?Math.round(w.d[l]):(ts?'≈ '+Math.round(ts(x0,y0)):'—');
+  h+='<tr><td>'+LAYN[l]+'</td><td>'+t+'</td><td>'+d+'</td></tr>'}
+ h+='</table></div><p class="warn">Values with ≈ are interpolated, not entered. Neighbouring wells inside the radius, for the layer shown ('+LAYN[L]+'):</p><div class="tw"><table><tr><th>Well</th><th>Distance (km)</th><th>Thickness (m)</th><th>Facies</th><th>Top depth (m)</th></tr>';
+ const nb=WELLS.filter(o=>o!==w&&o.n&&isFinite(o.x)&&isFinite(o.y)).map(o=>[o,Math.hypot(wx(o)-x0,wy(o)-y0)]).filter(p=>p[1]<=FOC.r).sort((a,b)=>a[1]-b[1]);
+ nb.forEach(p=>{const o=p[0];h+='<tr><td>'+o.n+'</td><td>'+p[1].toFixed(2)+'</td><td>'+(o.t[L]!=null?o.t[L]:'—')+'</td><td>'+(o.f[L]>=0?FW[o.f[L]]:'—')+'</td><td>'+(o.d[L]!=null?Math.round(o.d[L]):'—')+'</td></tr>'});
+ if(!nb.length)h+='<tr><td colspan="5">No other wells within this radius</td></tr>';
+ const fg=w.f[L]>=0?FW[w.f[L]]:facGuess(x0,y0);
+ el.innerHTML=h+'</table></div><p class="warn">Facies at this well, '+LAYN[L]+': '+(fg?(w.f[L]>=0?fg:'≈ '+fg+' (blend)'):'—')+'</p></details>'}
+document.getElementById('zgo').onclick=()=>{const w=WELLS.find(x=>x.n===document.getElementById('zw').value);if(w)zoomTo(w)};
+document.getElementById('zfull').onclick=fullField;
+document.getElementById('zr').oninput=e=>{document.getElementById('zrv').textContent=(+e.target.value).toFixed(1);if(FOC){FOC.r=+e.target.value;draw()}};
+document.getElementById('orth').onchange=e=>{ORTH=e.target.checked;draw()};
+// ---- snapshot (added to camera row)
+async function snap(){const err=document.getElementById('err');
+ try{const v=VIEWS[V],PW=1800,PH=1100;const url=await Plotly.toImage('plot',{format:'png',width:PW,height:PH});
+  const img=new Image();await new Promise((res,rej)=>{img.onload=res;img.onerror=rej;img.src=url});
+  const st=getComputedStyle(document.body),bg=st.backgroundColor,fg=st.color,HH=70,HF=140,cv=document.createElement('canvas');cv.width=PW;cv.height=HH+PH+HF;const g=cv.getContext('2d');
+  g.fillStyle=bg;g.fillRect(0,0,cv.width,cv.height);g.drawImage(img,0,HH);g.fillStyle=fg;g.font='600 34px system-ui,sans-serif';g.fillText(LAYN[L]+': '+v.name,30,46);
+  g.font='22px system-ui,sans-serif';let x=30,y=HH+PH+36;v.leg().forEach(l=>{const w=g.measureText(l[1]).width;if(x+w+60>PW){x=30;y+=34}g.fillStyle=l[0];g.fillRect(x,y-18,22,22);g.fillStyle=fg;g.fillText(l[1],x+30,y);x+=w+70});
+  g.font='18px system-ui,sans-serif';g.fillText('Real X/Y from the Top Reservoir depth map; dashed line = block boundary on that map; smooth distance-weighted transitions between wells; faults digitized, approximate.',30,cv.height-16);
+  const blob=await new Promise(r=>cv.toBlob(r,'image/png'));await saveBlob(blob,'Zohr_'+LAYS[L]+'_'+V+'_view.png');err.textContent=''}catch(e){if(!e||e.code!=='declined')err.textContent='Snapshot not saved: '+((e&&e.message)||e)}}
+const sb=document.createElement('button');sb.textContent='📷 Snapshot (PNG)';sb.onclick=snap;cb.appendChild(sb);
+// ===================== fields, projects, persistence =====================
+const esc=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
+const uid=()=>'f'+Date.now().toString(36)+Math.floor(Math.random()*1e5).toString(36);
+function normField(F){F.crs=F.crs||{name:'',units:'m'};F.layers=F.layers||[];F.layers.forEach(La=>{if(La.src==null)La.src='auto';if(La.honour==null)La.honour=false;if(La.radius==null)La.radius=4;if(La.grid===undefined)La.grid=null;if(La.name==null)La.name='L';if(La.level==null)La.level=''});
+ F.wells=F.wells||[];const n=F.layers.length;F.wells.forEach(w=>{['t','f','d'].forEach(k=>{w[k]=Array.isArray(w[k])?w[k]:[];while(w[k].length<n)w[k].push(k==='f'?-1:null);w[k].length=n});if(!w.st)w.st='Vertical';if(w.x===null||w.x===undefined)w.x=NaN;if(w.y===null||w.y===undefined)w.y=NaN;if(w.s==null)w.s=true;if(w.note==null)w.note='';if(w.las===undefined)w.las=null});
+ let nb=F.wells.filter(w=>!w.n&&!isFinite(w.x)&&!isFinite(w.y)).length;while(nb<10){F.wells.push(blankWell(n));nb++}
+ if(!F.domain)F.domain='carbonate';if(!F.facies||!F.facies.length)F.facies=faciesFor(F.domain);F.hidden=F.hidden||[];F.outline=F.outline||{kind:'provisional',buffer:1.5,poly:null};F.boundaries=F.boundaries||[];F.faults=F.faults||[];F.seis=F.seis||[];F.chain=F.chain||[];F.settings=F.settings||{};if(!F.id)F.id=uid();return F}
+function newField(name,crsName,units,domain){const lay=['R0','R1','R2','R3'].map(n=>({name:n,level:'',src:'auto',honour:false,radius:4,grid:null}));return normField({id:uid(),name:name||'New field',domain:domain||'carbonate',crs:{name:crsName||'',units:units||'m'},layers:lay,wells:[],outline:{kind:'provisional',buffer:1.5,poly:null},boundaries:[],faults:[],seis:[],chain:[],settings:{CR:'fit',SM:.6,VE:{thk:12,rel:3,log:3}}})}
+function captureSettings(){if(!FIELD)return;FIELD.settings={SM,VE:Object.assign({},VE),CC,CI,SF,SL,SO,SB,CR,L,V,PP,PPV}}
+function applySettings(){const s=FIELD.settings||{};SM=s.SM!=null?s.SM:.6;VE=Object.assign({thk:12,rel:3,log:3},s.VE||{});CC=!!s.CC;CI=s.CI||50;SF=s.SF!==false;SL=s.SL!==false;SO=s.SO!==false;SB=s.SB!==false;PP=s.PP!==false;PPV=!!s.PPV;CR=s.CR||'fit';L=Math.max(0,Math.min(s.L||0,NL()-1));V=(s.V&&VIEWS[s.V])?s.V:'thk';
+ const set=(id,v,p)=>{const e=document.getElementById(id);if(e)e[p||'value']=v};set('sm',SM);set('smv',SM.toFixed(1),'textContent');set('cc',CC,'checked');set('ci',CI);set('cf',SF,'checked');set('cl',SL,'checked');set('co',SO,'checked');set('cb',SB,'checked');set('cpath',PP,'checked');set('cpathv',PPV,'checked');set('cr',CR)}
+function serLas(las){const o={names:las.names,units:las.units,kb:las.kb,measured:las.measured,n:las.n,curve:las.curve,depth:bufB64(las.depth),cur:{}};las.names.forEach(n=>{o.cur[n]=bufB64(las.cur[n])});return o}
+function deserLas(o){const las={names:o.names,units:o.units||[],kb:o.kb,measured:o.measured,n:o.n,curve:o.curve,depth:b64Buf(o.depth,Float64Array),cur:{}};o.names.forEach(n=>{las.cur[n]=b64Buf(o.cur[n],Float32Array)});lasLith(las);return las}
+function serField(F,heavy){const o=JSON.parse(JSON.stringify(F,(k,v)=>(k==='las'||k==='zf'||k==='_warp'||k==='_pp'||k==='_pk')?undefined:v));o.wells.forEach((w,i)=>{w.las=null;if(heavy&&F.wells[i].las)w.las=serLas(F.wells[i].las)});if(!heavy)(o.seis||[]).forEach(s=>{s.src=null});return o}
+function fieldFromSer(o){normField(o);o.wells.forEach(w=>{w.las=(w.las&&typeof w.las.depth==='string')?deserLas(w.las):null});return o}
+function serializeProject(heavy){captureSettings();return {app:'field3d',version:2,savedAt:Date.now(),active:PROJECT.active,fields:PROJECT.fields.map(F=>serField(F,heavy))}}
+// ---- browser storage (IndexedDB) autosave
+function idbOpen(){return new Promise((res,rej)=>{const r=indexedDB.open(DBNAME,1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+async function idbPut(k,v){const db=await idbOpen();return new Promise((res,rej)=>{const tx=db.transaction('kv','readwrite');tx.objectStore('kv').put(v,k);tx.oncomplete=()=>{db.close();res()};tx.onerror=()=>rej(tx.error)})}
+async function idbGet(k){const db=await idbOpen();return new Promise((res,rej)=>{const tx=db.transaction('kv','readonly'),q=tx.objectStore('kv').get(k);q.onsuccess=()=>{db.close();res(q.result)};q.onerror=()=>rej(q.error)})}
+let SAVET=null;
+function setStat(t){const e=document.getElementById('savestat');if(e)e.textContent=t}
+function touch(){if(window._restoring||!PROJECT)return;setStat('Unsaved changes…');if(!SAVET)SAVET=setTimeout(()=>{SAVET=null;saveNow()},600)}
+window.addEventListener('pagehide',()=>{if(PROJECT)saveNow()});document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&PROJECT)saveNow()});
+async function saveNow(){if(!PROJECT)return;try{const json=JSON.stringify(serializeProject(true));await idbPut('project',json);window._lastSaveBytes=json.length;setStat('Autosaved '+new Date().toLocaleTimeString()+' ('+(json.length/1e6).toFixed(1)+' MB, browser storage)')}catch(e){setStat('Browser autosave unavailable ('+((e&&e.message)||e)+'). Use Export project archive.')}}
+// ---- activate / switch fields
+function activateField(i){if(FIELD)captureSettings();PROJECT.active=i;FIELD=PROJECT.fields[i];normField(FIELD);WELLS=FIELD.wells;LAYERS=FIELD.layers;CHAIN=FIELD.chain;SEISL=FIELD.seis;relayer();setFacies(FIELD.facies);FOC=null;CAMSAVE=null;RESETCAM=true;GEOSIG='';applySettings();buildGeom();buildLayerBtns();fillFL();tbl();fillZW();seisPanel();syncChain();fieldBarFill();setupFill();fillLC();if(V==='logs')logPanel();draw()}
+function buildLayerBtns(){const lb=document.getElementById('lay');lb.innerHTML='';LAYN.forEach((n,k)=>{const b=document.createElement('button');b.className='main';b.textContent=n;b.dataset.k=k;b.onclick=()=>{L=k;draw()};lb.appendChild(b)});
+ const lv=document.getElementById('lvbar');if(lv){lv.innerHTML='<span class="warn">Levels shown in stacked, logs and correlation views:</span>'+LAYS.map((n,i)=>`<label class="k"><input type="checkbox" data-lv="${i}"${LV(i)?' checked':''}><i class="sw" style="background:${LAYC[i]}"></i>${esc(n)}</label>`).join('');lv.querySelectorAll('[data-lv]').forEach(c=>c.onchange=()=>{const i=+c.dataset.lv,h=FIELD.hidden=FIELD.hidden||[];const k=h.indexOf(i);if(c.checked&&k>=0)h.splice(k,1);if(!c.checked&&k<0)h.push(i);save();draw();if(V==='logs')drawCorr()})}}
+function fieldBarFill(){const s=document.getElementById('fsel');if(!s||!PROJECT)return;s.innerHTML=PROJECT.fields.map((f,i)=>'<option value="'+i+'">'+esc(f.name)+'</option>').join('');s.value=PROJECT.active}
+// ---- start overlay
+function showStart(canCancel){document.getElementById('start').style.display='flex';document.getElementById('s_cancel').style.display=(canCancel&&PROJECT&&PROJECT.fields.length)?'inline-block':'none'}
+function hideStart(){document.getElementById('start').style.display='none'}
+function uniqueName(nm){const names=PROJECT?PROJECT.fields.map(f=>f.name):[];if(!names.includes(nm))return nm;let k=2;while(names.includes(nm+' ('+k+')'))k++;return nm+' ('+k+')'}
+function addField(F){if(!PROJECT)PROJECT={fields:[],active:0};F.name=uniqueName(F.name);PROJECT.fields.push(F);hideStart();activateField(PROJECT.fields.length-1);save()}
+function openZohr(){const F=fieldFromSer(JSON.parse(JSON.stringify(PRESET.field)));F.id=uid();addField(F)}
+// ---- export / import
+let DL=null;(async()=>{try{if(typeof claude!=='undefined')DL=await claude.use('downloads')}catch(e){}})();
+async function saveBlob(blob,fn){if(DL){await DL.save({filename:fn,data:blob})}else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fn;document.body.appendChild(a);a.click();a.remove()}}
+const stamp=()=>new Date().toISOString().slice(0,10);
+async function exportArchive(){try{await saveBlob(new Blob([JSON.stringify(serializeProject(true))],{type:'application/json'}),'field3d_project_archive_'+stamp()+'.json');setStat('Project archive exported (all fields, logs, seismic images, grids).')}catch(e){if(!e||e.code!=='declined')setStat('Export failed: '+((e&&e.message)||e))}}
+async function exportProfile(){try{captureSettings();const o={app:'field3d',version:2,profile:true,field:serField(FIELD,false)};await saveBlob(new Blob([JSON.stringify(o)],{type:'application/json'}),'field3d_profile_'+FIELD.name.replace(/[^\w-]+/g,'_')+'_'+stamp()+'.json');setStat('Field profile exported (no LAS or seismic image data).')}catch(e){if(!e||e.code!=='declined')setStat('Export failed: '+((e&&e.message)||e))}}
+function importObj(obj){if(!obj||obj.app!=='field3d')throw new Error('This is not a field-model archive or profile.');let list=[];if(obj.fields)list=obj.fields;else if(obj.field)list=[obj.field];else throw new Error('No fields found in the file.');
+ const first=PROJECT?PROJECT.fields.length:0;window._restoring=true;list.forEach(o=>{const F=fieldFromSer(o);F.id=uid();F.name=uniqueName(F.name||'Imported field');if(!PROJECT)PROJECT={fields:[],active:0};PROJECT.fields.push(F)});window._restoring=false;hideStart();activateField(first);save();return list.length}
+// ---- field bar and start overlay wiring
+document.getElementById('fsel').onchange=e=>activateField(+e.target.value);
+document.getElementById('fnew').onclick=()=>showStart(true);
+document.getElementById('fdup').onclick=()=>{const F=fieldFromSer(JSON.parse(JSON.stringify(serField(FIELD,true))));F.id=uid();F.name=FIELD.name+' copy';addField(F)};
+{let t=null;const b=document.getElementById('fdel');b.onclick=()=>{if(b.dataset.arm!=='1'){b.dataset.arm='1';b.textContent='Confirm delete';t=setTimeout(()=>{b.dataset.arm='';b.textContent='Delete field'},3500);return}clearTimeout(t);b.dataset.arm='';b.textContent='Delete field';PROJECT.fields.splice(PROJECT.active,1);FIELD=null;if(!PROJECT.fields.length){PROJECT=null;WELLS=[];LAYERS=[];relayer();showStart(false);save();return}activateField(0);save()}}
+document.getElementById('pexp').onclick=exportArchive;document.getElementById('fprof').onclick=exportProfile;
+document.getElementById('pimp').onclick=()=>{const f=document.getElementById('pfile');f.value='';f.click()};
+document.getElementById('s_imp').onclick=()=>document.getElementById('pimp').onclick();
+document.getElementById('pfile').onchange=ev=>{const f=ev.target.files&&ev.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{try{const n=importObj(JSON.parse(String(rd.result)));setStat('Imported '+n+' field(s) from '+f.name+' and added them to the project.')}catch(e){document.getElementById('err').textContent='Import failed: '+e.message}};rd.readAsText(f)};
+document.getElementById('s_zohr').onclick=openZohr;
+document.getElementById('s_new').onclick=()=>{const F=newField(document.getElementById('s_name').value.trim()||'New field',document.getElementById('s_crs').value.trim(),document.getElementById('s_units').value,document.getElementById('s_domain').value);addField(F);document.getElementById('fsetup').open=true};
+document.getElementById('s_cancel').onclick=hideStart;
+// ---- field setup panel
+function gridInfo(g){return g.nx+' x '+g.ny+', '+(g.min!=null?Math.round(g.min)+' to '+Math.round(g.max)+' m':'')+(g.flipped?' (positive depths were negated)':'')+(g.kind==='scattered'?', gridded from scattered points':'')+(g.name?' · '+esc(g.name):'')}
+function parseXY(txt){const p=[];txt.replace(/\r/g,'').split('\n').forEach(l=>{const t=l.trim().split(/[,;\t]+|\s+/).filter(Boolean);if(t.length>=2&&isFinite(+t[0])&&isFinite(+t[1]))p.push([+t[0],+t[1]])});return p}
+function parseNamedXY(txt,def){const g=new Map();txt.replace(/\r/g,'').split('\n').forEach(l=>{const t=l.trim();if(!t||/^[#!]/.test(t))return;const a=t.split(/[,;\t]+|\s+/).filter(Boolean);if(!a.length)return;let nm=def||'Line 1',x,y;if(!isFinite(+a[0])){if(a.length<3)return;nm=a[0];x=+a[1];y=+a[2]}else{if(a.length<2)return;x=+a[0];y=+a[1]}if(!isFinite(x)||!isFinite(y))return;if(!g.has(nm))g.set(nm,[]);g.get(nm).push([x,y])});return g}
+function afterLayerChange(){relayer();buildLayerBtns();fillFL();tbl();setupFill();if(V==='logs')logPanel();save();draw()}
+function layerAdd(){const k=NL();LAYERS.push({name:'R'+k,level:'',src:'auto',honour:false,radius:4,grid:null});WELLS.forEach(w=>{w.t.push(null);w.f.push(-1);w.d.push(null)});afterLayerChange()}
+function layerRemove(i){if(NL()<=1)return;LAYERS.splice(i,1);WELLS.forEach(w=>{w.t.splice(i,1);w.f.splice(i,1);w.d.splice(i,1)});if(L>=NL())L=NL()-1;afterLayerChange()}
+function layerMove(i,dir){const j=i+dir;if(j<0||j>=NL())return;[LAYERS[i],LAYERS[j]]=[LAYERS[j],LAYERS[i]];WELLS.forEach(w=>['t','f','d'].forEach(k=>{[w[k][i],w[k][j]]=[w[k][j],w[k][i]]}));L=L===i?j:(L===j?i:L);afterLayerChange()}
+let GRIDW=null;
+function setupFill(){const el=document.getElementById('fsb');if(!el||!FIELD)return;const F=FIELD,o=F.outline;
+ let h=`<div class="grp"><b>Field</b> name <input class="t" type="text" id="sf_name" value="${esc(F.name)}"> CRS / datum <input class="t" style="width:230px" type="text" id="sf_crs" value="${esc(F.crs.name||'')}" placeholder="e.g. WGS 84 / UTM zone 36N"> units <select id="sf_units"><option value="m"${UNIT==='m'?' selected':''}>metres</option><option value="ft"${UNIT==='ft'?' selected':''}>feet</option></select><div class="warn">All X/Y you enter or import (wells, outline, boundaries, faults, grids) are read in this CRS and these units. Depths are metres TVDSS (0 to −7000).</div></div>`;
+ h+=`<div class="grp"><b>Reservoir levels (top to bottom)</b><div class="tw"><table><tr><th>#</th><th>Name</th><th>Level / note</th><th>Top surface source</th><th>Structural grid (XYZ)</th><th>Adjust grid to well tops</th><th>Radius (km)</th><th></th></tr>`;
+ LAYERS.forEach((La,i)=>{h+=`<tr><td><i class="sw" style="background:${LAYC[i]}"></i>${i+1}</td><td><input class="c" type="text" data-ly="${i}" data-k="name" value="${esc(La.name)}"></td><td><input class="t" type="text" data-ly="${i}" data-k="level" value="${esc(La.level||'')}"></td><td><select data-ly="${i}" data-k="src">${[['auto','Automatic (grid, else well tops)'],['grid','Imported grid'],['wells','Well tops only'],['calc','Calculated: layer above − thickness'],['none','None']].map(q=>`<option value="${q[0]}"${(La.src||'auto')===q[0]?' selected':''}>${q[1]}</option>`).join('')}</select></td><td><button data-gl="${i}">Load XYZ…</button> <span class="warn">${La.grid?gridInfo(La.grid):'none'}</span>${La.grid?` <button data-gx="${i}">Remove</button>`:''}</td><td><input type="checkbox" data-ly="${i}" data-k="honour"${La.honour?' checked':''}></td><td><input class="n" type="number" step="0.5" min="0.5" data-ly="${i}" data-k="radius" value="${La.radius||4}"></td><td><button data-mv="${i}|-1">↑</button><button data-mv="${i}|1">↓</button><button data-rm="${i}">✕</button></td></tr><tr><td></td><td colspan="7" class="warn">Source in use for the top of ${esc(La.name)}: <b>${esc(topNote(i))}</b></td></tr>`});
+ h+=`</table></div><button id="addlay">Add reservoir level</button><span class="warn"> Imported grids stay independent surfaces; well tops change a surface only when "Adjust grid to well tops" is ticked. Calculated surfaces are always labelled as such.</span></div>`;
+ h+=`<div class="grp"><b>Depositional domain and facies</b> domain <select id="sd_dom"><option value="carbonate"${F.domain==='carbonate'?' selected':''}>Carbonate</option><option value="clastic"${F.domain==='clastic'?' selected':''}>Clastic</option><option value="both"${F.domain==='both'?' selected':''}>Carbonate + clastic</option></select> <button id="sd_apply">Apply the standard facies list for this domain</button> <button id="sd_colors">Reset colours to standard</button><div class="tw"><table><tr><th>Facies</th><th>Colour</th><th></th></tr>${F.facies.map((q,i)=>`<tr><td><input class="t" type="text" data-fq="${i}" data-k="name" value="${esc(q.name)}"></td><td><input type="color" data-fq="${i}" data-k="color" value="${esc(q.color)}"></td><td><button data-fd="${i}">✕</button></td></tr>`).join('')}</table></div><button id="sd_add">Add facies</button><span class="warn"> Facies colours blend gradually between wells. Applying a standard list keeps each well's facies when the name matches.</span></div>`;
+ h+=`<div class="grp"><b>Field outline</b> <span class="warn">${OUTKIND==='imported'?'Imported outline ('+o.poly.length+' vertices).':'PROVISIONAL working extent around the wells (convex hull plus buffer). It is not a geological field boundary.'}</span><br>Buffer around wells (km) <input class="n" type="number" step="0.25" min="0.25" id="so_buf" value="${o.buffer||1.5}"> <button id="so_prov">Use provisional extent</button><br><textarea id="so_ta" placeholder="Outline vertices, one per line:  X,Y  (field CRS and units)"></textarea><br><button id="so_set">Use pasted vertices as outline</button> <button id="so_file">Load outline CSV…</button></div>`;
+ h+=`<div class="grp"><b>Boundaries (closed polygons) and faults (open polylines)</b><div class="tw"><table><tr><th>Type</th><th>Name</th><th>Vertices</th><th></th></tr>${F.boundaries.map((b,i)=>`<tr><td>${b.closed?'Closed polygon':'Open boundary line'}</td><td>${esc(b.name)}</td><td>${b.poly.length}</td><td><button data-db="${i}">✕</button></td></tr>`).join('')}${F.faults.length?`<tr><td>Faults (open polylines)</td><td>${F.faults.length} lines</td><td>${F.faults.reduce((a,f)=>a+f.line.length,0)}</td><td><button data-dfa="1">Clear all</button></td></tr>`:''}</table></div>Add as <select id="sg_type"><option value="b">Boundary / block (closed polygon)</option><option value="bo">Boundary piece (open line)</option><option value="f">Fault (open polyline)</option></select> default name <input class="c" id="sg_name" type="text" value="Line 1"><br><textarea id="sg_ta" placeholder="Rows of  name,X,Y  (or X,Y only using the default name). Use names without spaces."></textarea><br><button id="sg_add">Add</button> <button id="sg_file">Load CSV…</button></div>`;
+ el.innerHTML=h;
+ const g=id=>el.querySelector('#'+id);
+ g('sf_name').onchange=e=>{F.name=e.target.value||F.name;fieldBarFill();save()};g('sf_crs').onchange=e=>{F.crs.name=e.target.value;save()};g('sf_units').onchange=e=>{F.crs.units=e.target.value;buildGeom();setupFill();save();draw()};
+ el.querySelectorAll('[data-ly]').forEach(inp=>inp.onchange=()=>{const La=LAYERS[+inp.dataset.ly],k=inp.dataset.k;if(k==='honour')La.honour=inp.checked;else if(k==='radius')La.radius=Math.max(.5,+inp.value||4);else La[k]=inp.value;if(k==='name'||k==='level'||k==='src'||k==='honour'||k==='radius')afterLayerChange()});
+ el.querySelectorAll('[data-gl]').forEach(b=>b.onclick=()=>{GRIDW=+b.dataset.gl;const f=document.getElementById('gridf');f.value='';f.click()});
+ el.querySelectorAll('[data-gx]').forEach(b=>b.onclick=()=>{LAYERS[+b.dataset.gx].grid=null;afterLayerChange()});
+ el.querySelectorAll('[data-mv]').forEach(b=>b.onclick=()=>{const p=b.dataset.mv.split('|');layerMove(+p[0],+p[1])});
+ el.querySelectorAll('[data-rm]').forEach(b=>{b.onclick=()=>{if(b.dataset.arm!=='1'){b.dataset.arm='1';b.textContent='Sure?';setTimeout(()=>{b.dataset.arm='';b.textContent='✕'},3000);return}layerRemove(+b.dataset.rm)}});
+ g('addlay').onclick=layerAdd;
+
+ g('sd_dom').onchange=e=>{F.domain=e.target.value;save()};
+ g('sd_apply').onclick=()=>{const nl=faciesFor(F.domain),old=F.facies.map(q=>q.name);WELLS.forEach(w=>w.f=w.f.map(i=>{if(i<0)return -1;return nl.findIndex(q=>q.name.toLowerCase()===(old[i]||'').toLowerCase())}));F.facies=nl;setFacies(nl);tbl();setupFill();save();draw()};
+ g('sd_colors').onclick=()=>{const std=new Map(faciesFor('both').map(q=>[q.name.toLowerCase(),q.color]));F.facies.forEach(q=>{const c=std.get(q.name.toLowerCase());if(c)q.color=c});setFacies(F.facies);setupFill();save();draw()};
+ g('sd_add').onclick=()=>{F.facies.push({name:'New facies',color:'#888888'});setFacies(F.facies);tbl();setupFill();save()};
+ el.querySelectorAll('[data-fq]').forEach(inp=>inp.onchange=()=>{F.facies[+inp.dataset.fq][inp.dataset.k]=inp.value;setFacies(F.facies);if(inp.dataset.k==='name')tbl();save();draw()});
+ el.querySelectorAll('[data-fd]').forEach(b=>b.onclick=()=>{const i=+b.dataset.fd;F.facies.splice(i,1);WELLS.forEach(w=>w.f=w.f.map(v=>v===i?-1:(v>i?v-1:v)));setFacies(F.facies);tbl();setupFill();save();draw()});
+ g('so_prov').onclick=()=>{F.outline={kind:'provisional',buffer:Math.max(.25,+g('so_buf').value||1.5),poly:null};buildGeom();setupFill();save();draw()};
+ g('so_set').onclick=()=>{const p=parseXY(g('so_ta').value);if(p.length<3){document.getElementById('err').textContent='Outline needs at least 3 X,Y vertices.';return}F.outline={kind:'imported',buffer:o.buffer||1.5,poly:p};buildGeom();setupFill();save();draw()};
+ g('so_file').onclick=()=>{const f=document.getElementById('outf');f.value='';f.click()};
+ g('sg_add').onclick=()=>addGeo(g('sg_ta').value,g('sg_type').value,g('sg_name').value);
+ g('sg_file').onclick=()=>{const f=document.getElementById('geof');f.value='';f.click()};
+ el.querySelectorAll('[data-db]').forEach(b=>b.onclick=()=>{F.boundaries.splice(+b.dataset.db,1);buildGeom();setupFill();save();draw()});
+ el.querySelectorAll('[data-dfa]').forEach(b=>b.onclick=()=>{F.faults=[];buildGeom();setupFill();save();draw()})}
+function addGeo(txt,type,def){const m=parseNamedXY(txt,def||'Line 1');if(!m.size){document.getElementById('err').textContent='No numeric rows found (name,X,Y or X,Y).';return}let n=0;
+ m.forEach((pts,nm)=>{if(type==='f'){if(pts.length>=2){FIELD.faults.push({name:nm,line:pts});n++}}else{const closed=type==='b';if(pts.length>=(closed?3:2)){FIELD.boundaries.push({name:nm,poly:pts,closed});n++}}});
+ if(!n){document.getElementById('err').textContent='Not enough vertices (closed polygons need 3, lines need 2).';return}buildGeom();setupFill();save();draw()}
+document.getElementById('gridf').onchange=ev=>{const f=ev.target.files&&ev.target.files[0];if(!f||GRIDW==null)return;const i=GRIDW,rd=new FileReader();rd.onload=()=>{try{const g=gridFromXYZ(parseXYZ(String(rd.result)));g.name=f.name;LAYERS[i].grid=g;LAYERS[i].src='auto';afterLayerChange();document.getElementById('err').textContent=(g.min<-7000||g.max>0)?'Warning: depths outside 0 to −7000 m in '+f.name+'.':''}catch(e){document.getElementById('err').textContent='XYZ grid not loaded: '+e.message}};rd.readAsText(f)};
+document.getElementById('outf').onchange=ev=>{const f=ev.target.files&&ev.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{const p=parseXY(String(rd.result));if(p.length<3){document.getElementById('err').textContent='Outline CSV needs at least 3 numeric X,Y rows.';return}FIELD.outline={kind:'imported',buffer:FIELD.outline.buffer||1.5,poly:p};buildGeom();setupFill();save();draw()};rd.readAsText(f)};
+document.getElementById('geof').onchange=ev=>{const f=ev.target.files&&ev.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>addGeo(String(rd.result),document.getElementById('sg_type').value,document.getElementById('sg_name').value);rd.readAsText(f)};
+// ---- well table (layers are dynamic)
+function tbl(){const t=document.getElementById('tbl');
+ let h='<table><tr><th>Show</th><th>Well</th><th>X</th><th>Y</th><th>Status</th><th>Note</th>'+LAYS.map(n=>`<th>${esc(n)} thk (m)</th><th>${esc(n)} facies</th><th title="Top of layer, depth 0 to -7000 m">${esc(n)} top depth (m)</th>`).join('')+'<th></th></tr>';
+ WELLS.forEach((w,r)=>{h+=`<tr><td><input type="checkbox" data-r="${r}" data-c="s"${w.s?' checked':''}></td><td><input class="t" type="text" data-r="${r}" data-c="n" value="${esc(w.n)}"></td><td><input class="n" type="number" data-r="${r}" data-c="x" value="${isFinite(w.x)?w.x:''}"></td><td><input class="n" type="number" data-r="${r}" data-c="y" value="${isFinite(w.y)?w.y:''}"></td><td><select data-r="${r}" data-c="st">${['Vertical','Deviated','Horizontal'].map(o=>`<option${w.st===o?' selected':''}>${o}</option>`).join('')}</select></td><td><input class="c" type="text" data-r="${r}" data-c="note" value="${esc(w.note||'')}"></td>`;
+  for(let l=0;l<NL();l++)h+=`<td><input class="n" type="number" step="0.1" data-r="${r}" data-c="t${l}" value="${w.t[l]==null?'':w.t[l]}"></td><td><select data-r="${r}" data-c="f${l}"><option value="-1">—</option>${FW.map((f,i)=>`<option value="${i}"${w.f[l]===i?' selected':''}>${f}</option>`).join('')}</select></td><td><input class="n" type="number" min="-7000" max="0" step="1" data-r="${r}" data-c="d${l}" value="${w.d[l]==null?'':w.d[l]}"></td>`;
+  h+=`<td><button data-del="${r}">✕</button></td></tr>`});
+ t.innerHTML=h+'</table>';pathPanel();
+ t.querySelectorAll('[data-c]').forEach(el=>el.onchange=()=>{const w=WELLS[+el.dataset.r],c=el.dataset.c;
+  if(c==='s')w.s=el.checked;else if(c==='n')w.n=el.value;else if(c==='note')w.note=el.value;else if(c==='st')w.st=el.value;else if(c==='x'||c==='y')w[c]=el.value===''?NaN:+el.value;
+  else if(/^t\d+$/.test(c))w.t[+c.slice(1)]=el.value===''?null:+el.value;else if(/^f\d+$/.test(c))w.f[+c.slice(1)]=+el.value;
+  else if(/^d\d+$/.test(c)){let v=el.value===''?null:+el.value;if(v!=null){if(v>0)v=-v;v=Math.max(-7000,v);el.value=v}w.d[+c.slice(1)]=v}
+  save();fillZW();setupFill();pathPanel();draw()});
+ t.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{WELLS.splice(+b.dataset.del,1);save();tbl();fillZW();draw()})}
+document.getElementById('addw').onclick=()=>{const w=blankWell(NL());w.n='NEW-WELL';WELLS.push(w);save();tbl()};
+{let tm=null;const b=document.getElementById('rst');b.onclick=()=>{if(b.dataset.arm!=='1'){b.dataset.arm='1';b.textContent='Confirm: clear all wells';tm=setTimeout(()=>{b.dataset.arm='';b.textContent='Clear all wells'},3500);return}clearTimeout(tm);b.dataset.arm='';b.textContent='Clear all wells';FIELD.wells=[];normField(FIELD);WELLS=FIELD.wells;save();tbl();fillZW();buildGeom();draw()}}
+document.getElementById('imp').onclick=()=>{const b=document.getElementById('csvbox');b.style.display=b.style.display==='none'?'block':'none'};
+function importWells(text){const rows=text.replace(/\r/g,'').split('\n').map(r=>r.trim()).filter(Boolean).map(r=>r.split(/[,;\t]/).map(s=>s.trim()));if(!rows.length)return [];let hdr=null;if(rows[0].length>=3&&(isNaN(+rows[0][1])||isNaN(+rows[0][2])))hdr=rows.shift().map(h=>h.toLowerCase());
+ const col=nm=>hdr?hdr.indexOf(nm.toLowerCase()):-1,out=[];
+ rows.forEach(c=>{let n,x,y;if(hdr){n=c[Math.max(0,col('name'))];x=+c[col('x')>=0?col('x'):1];y=+c[col('y')>=0?col('y'):2]}else{n=c[0];x=+c[1];y=+c[2]}
+  if(!n||!isFinite(x)||!isFinite(y))return;const w=blankWell(NL());w.n=n;w.x=x;w.y=y;
+  if(hdr){const st=col('status');if(st>=0&&c[st])w.st=['Vertical','Deviated','Horizontal'].find(o=>o.toLowerCase()===c[st].toLowerCase())||'Vertical';const nt=col('note');if(nt>=0)w.note=c[nt]||'';['kop','inc','azi','bur','td','lat','xyd'].forEach(k=>{const j=col(k);if(j>=0&&c[j]!==''&&c[j]!==undefined&&isFinite(+c[j]))w[k]=+c[j]});
+   LAYERS.forEach((La,l)=>{const a=col(La.name+'_thk'),b=col(La.name+'_fac'),d=col(La.name+'_top');if(a>=0&&c[a]!==''&&c[a]!==undefined)w.t[l]=+c[a];if(b>=0&&c[b]){{const nm=c[b].toLowerCase();let k=FW.findIndex(q=>q.toLowerCase()===nm);if(k<0)k=FW.findIndex(q=>q.toLowerCase().startsWith(nm.slice(0,4)));w.f[l]=k}}if(d>=0&&c[d]!==''&&c[d]!==undefined)w.d[l]=Math.max(-7000,-Math.abs(+c[d]))})}
+  out.push(w)});return out}
+function applyWellsCsv(replace){const out=importWells(document.getElementById('csv').value);if(!out.length){document.getElementById('err').textContent='No valid rows found (name,X,Y[,status,note,<layer>_thk,<layer>_fac,<layer>_top]).';return}
+ const keep=replace?[]:WELLS.filter(w=>w.n||isFinite(w.x));FIELD.wells=keep.concat(out);normField(FIELD);WELLS=FIELD.wells;save();tbl();fillZW();buildGeom();draw();document.getElementById('csvbox').style.display='none'}
+document.getElementById('csvok').onclick=()=>applyWellsCsv(false);document.getElementById('csvrep').onclick=()=>applyWellsCsv(true);
+document.getElementById('exp').onclick=async()=>{const hdr='name,X,Y,status,note,kop,inc,azi,bur,td,lat,xyd,'+LAYS.map(k=>k+'_thk,'+k+'_fac,'+k+'_top').join(',');const rows=WELLS.filter(w=>w.n||isFinite(w.x)).map(w=>[w.n,w.x,w.y,w.st,(w.note||'').replace(/,/g,' ')].concat(['kop','inc','azi','bur','td','lat','xyd'].map(k=>w[k]==null?'':w[k])).concat(LIDX().flatMap(l=>[w.t[l]==null?'':w.t[l],w.f[l]>=0?FW[w.f[l]]:'',w.d[l]==null?'':w.d[l]])).join(','));
+ try{await saveBlob(new Blob([hdr+'\n'+rows.join('\n')],{type:'text/csv'}),'wells_'+FIELD.name.replace(/[^\w-]+/g,'_')+'.csv')}catch(e){if(!e||e.code!=='declined')document.getElementById('err').textContent='Export failed: '+((e&&e.message)||e)}};
+// ---- boot
+async function boot(){if(!PRESET.field){const z=document.getElementById('s_zohr');if(z)z.parentElement.style.display='none'}let json=null;try{json=await idbGet('project')}catch(e){}
+ if(json){try{window._restoring=true;const obj=JSON.parse(json);PROJECT={fields:obj.fields.map(fieldFromSer),active:0};window._restoring=false;activateField(Math.max(0,Math.min(obj.active||0,PROJECT.fields.length-1)));setStat('Restored your saved project ('+PROJECT.fields.length+' field'+(PROJECT.fields.length>1?'s':'')+').');return}catch(e){window._restoring=false;document.getElementById('err').textContent='The saved project could not be restored: '+e.message}}
+ showStart(false)}
+
+document.getElementById('cpath').onchange=e=>{PP=e.target.checked;save();draw()};
+document.getElementById('cpathv').onchange=e=>{PPV=e.target.checked;save();draw()};
+document.getElementById('sp').onchange=()=>draw();
+document.getElementById('lauto').onchange=e=>{LOGAUTO=e.target.checked;draw()};
+document.getElementById('lcalc').onclick=()=>{LAYERS.forEach((La,l)=>{if(l>0&&topKind(l)==='none')La.src='calc'});afterLayerChange()};
+
+// ===================== base-map digitizer (outline and wells from an image) =====================
+const DG={img:null,cal:[],out:[],wells:[],auto:null,tf:null};
+function dgSolve(){const c=DG.cal;if(c.length<2){DG.tf=null;return}
+ if(c.length===2){const[a,b]=c;if(a.px===b.px||a.py===b.py){DG.tf=null;return}const ax=(b.X-a.X)/(b.px-a.px),ey=(b.Y-a.Y)/(b.py-a.py);DG.tf={a:ax,b:0,c:a.X-ax*a.px,d:0,e:ey,f:a.Y-ey*a.py,note:'two points: axis-aligned'};return}
+ // least squares affine: X=a*px+b*py+c ; Y=d*px+e*py+f
+ let sxx=0,sxy=0,sx=0,syy=0,sy=0,n=c.length,bX=[0,0,0],bY=[0,0,0];
+ c.forEach(p=>{sxx+=p.px*p.px;sxy+=p.px*p.py;sx+=p.px;syy+=p.py*p.py;sy+=p.py;bX[0]+=p.px*p.X;bX[1]+=p.py*p.X;bX[2]+=p.X;bY[0]+=p.px*p.Y;bY[1]+=p.py*p.Y;bY[2]+=p.Y});
+ const M=[[sxx,sxy,sx],[sxy,syy,sy],[sx,sy,n]],det=m=>m[0][0]*(m[1][1]*m[2][2]-m[1][2]*m[2][1])-m[0][1]*(m[1][0]*m[2][2]-m[1][2]*m[2][0])+m[0][2]*(m[1][0]*m[2][1]-m[1][1]*m[2][0]),D=det(M);
+ if(Math.abs(D)<1e-9){DG.tf=null;return}
+ const solve=b=>[0,1,2].map(k=>{const m=M.map((r,i)=>r.map((v,j)=>j===k?b[i]:v));return det(m)/D}),sX=solve(bX),sY=solve(bY);DG.tf={a:sX[0],b:sX[1],c:sX[2],d:sY[0],e:sY[1],f:sY[2],note:n+' points, affine'}}
+const dgXY=(px,py)=>DG.tf?[DG.tf.a*px+DG.tf.b*py+DG.tf.c,DG.tf.d*px+DG.tf.e*py+DG.tf.f]:null;
+function dgDraw(){const cv=document.getElementById('dg_cv');if(!DG.img)return;const g=cv.getContext('2d');cv.width=DG.img.width;cv.height=DG.img.height;g.drawImage(DG.img,0,0);
+ const dot=(x,y,col,t)=>{g.fillStyle=col;g.strokeStyle='#000';g.lineWidth=1.5;g.beginPath();g.arc(x,y,6,0,6.3);g.fill();g.stroke();if(t){g.fillStyle='#000';g.font='bold 13px sans-serif';g.fillText(t,x+8,y-6)}};
+ const poly=DG.out.length>2?DG.out:(DG.auto||[]);if(poly.length>1){g.strokeStyle='#0a3cff';g.lineWidth=3;g.beginPath();poly.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));if(poly.length>2)g.closePath();g.stroke()}
+ DG.out.forEach(p=>dot(p[0],p[1],'#4aa3ff'));DG.cal.forEach((p,i)=>dot(p.px,p.py,'#ff3030','C'+(i+1)));DG.wells.forEach(w=>dot(w.px,w.py,'#ffd400',w.n));
+ let h='Calibration points: '+DG.cal.length+(DG.tf?' ('+DG.tf.note+')':' (need at least 2, ideally 3 or more)')+'. Outline: '+(DG.out.length>2?DG.out.length+' clicked vertices':(DG.auto?DG.auto.length+' vertices (auto-detected)':'none'))+'. Wells: '+DG.wells.length+'.';
+ if(DG.tf&&DG.out.length+DG.wells.length>0){const p=DG.wells[0]?[DG.wells[0].px,DG.wells[0].py]:(poly[0]||[0,0]);const q=dgXY(p[0],p[1]);if(q)h+=' Example: first point = X '+Math.round(q[0])+', Y '+Math.round(q[1])}
+ document.getElementById('dg_lists').textContent=h}
+function dgAuto(){if(!DG.img)return;const cv=document.createElement('canvas');cv.width=DG.img.width;cv.height=DG.img.height;const g=cv.getContext('2d',{willReadFrequently:true});g.drawImage(DG.img,0,0);const W=cv.width,H=cv.height,d=g.getImageData(0,0,W,H).data,thr=+document.getElementById('dg_thr').value||45;
+ let m=new Uint8Array(W*H);for(let i=0;i<W*H;i++){const r=d[4*i],gg=d[4*i+1],b=d[4*i+2],mx=Math.max(r,gg,b),mn=Math.min(r,gg,b);m[i]=(mx-mn>thr)?1:0}
+ const R=3,pass=(src,dil)=>{const t=new Uint8Array(W*H),o=new Uint8Array(W*H);for(let y=0;y<H;y++)for(let x=0;x<W;x++){let v=dil?0:1;for(let k=-R;k<=R;k++){const xx=x+k;if(xx<0||xx>=W){if(!dil)v=0;continue}const s=src[y*W+xx];if(dil){if(s){v=1;break}}else if(!s){v=0;break}}t[y*W+x]=v}
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){let v=dil?0:1;for(let k=-R;k<=R;k++){const yy=y+k;if(yy<0||yy>=H){if(!dil)v=0;continue}const s=t[yy*W+x];if(dil){if(s){v=1;break}}else if(!s){v=0;break}}o[y*W+x]=v}return o};
+ m=pass(pass(m,true),false);
+ const lab=new Int32Array(W*H);let best=0,bestN=0,id=0,bx=0,by=0;const stack=[];
+ for(let i=0;i<W*H;i++){if(!m[i]||lab[i])continue;id++;let n=0,fx=i%W,fy=(i/W)|0;stack.length=0;stack.push(i);lab[i]=id;while(stack.length){const k=stack.pop();n++;const x=k%W,y=(k/W)|0;if(y<fy||(y===fy&&x<fx)){fy=y;fx=x}[[1,0],[-1,0],[0,1],[0,-1]].forEach(q=>{const xx=x+q[0],yy=y+q[1];if(xx<0||yy<0||xx>=W||yy>=H)return;const kk=yy*W+xx;if(m[kk]&&!lab[kk]){lab[kk]=id;stack.push(kk)}})}
+  if(n>bestN){bestN=n;best=id;bx=fx;by=fy}}
+ if(!best){document.getElementById('err').textContent='No coloured field area found; lower the colour threshold.';return}
+ const at=(x,y)=>x>=0&&y>=0&&x<W&&y<H&&lab[y*W+x]===best,dirs=[[1,0],[1,1],[0,1],[-1,1],[-1,0],[-1,-1],[0,-1],[1,-1]];
+ let x=bx,y=by,bk=4;const pts=[[x,y]];
+ for(let it=0;it<3e6;it++){let f=-1;for(let k=1;k<=8;k++){const dd=(bk+k)%8;if(at(x+dirs[dd][0],y+dirs[dd][1])){f=dd;break}}if(f<0)break;const q=(f+7)%8,qx=x+dirs[q][0],qy=y+dirs[q][1];x+=dirs[f][0];y+=dirs[f][1];
+  const rel=[qx-x,qy-y];bk=dirs.findIndex(v=>v[0]===rel[0]&&v[1]===rel[1]);if(bk<0)bk=0;if(x===bx&&y===by&&it>2)break;pts.push([x,y])}
+ const dp=(P,eps)=>{if(P.length<3)return P;const a=P[0],b=P[P.length-1];let md=0,mi=0;const dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy)||1;for(let i=1;i<P.length-1;i++){const dd=Math.abs((P[i][0]-a[0])*dy-(P[i][1]-a[1])*dx)/L;if(dd>md){md=dd;mi=i}}
+  if(md>eps){const l=dp(P.slice(0,mi+1),eps),r=dp(P.slice(mi),eps);return l.slice(0,-1).concat(r)}return [a,b]};
+ DG.auto=dp(pts,2.5);DG.out=[];document.getElementById('err').textContent='';dgDraw()}
+function openDig(){document.getElementById('dig').style.display='block';DG.cal=[];DG.out=[];DG.wells=[];DG.auto=null;DG.tf=null;if(DG.img)dgDraw()}
+function dgCreate(){if(!DG.tf){document.getElementById('err').textContent='Add at least 2 calibration points with known X,Y first.';return}
+ const poly=(DG.out.length>2?DG.out:(DG.auto||[])).map(p=>dgXY(p[0],p[1]).map(v=>Math.round(v*10)/10)),wells=DG.wells.map(w=>({n:w.n,xy:dgXY(w.px,w.py).map(v=>Math.round(v))}));
+ const cur=document.getElementById('dg_cur').checked&&FIELD;let F;
+ if(cur){F=FIELD}else{F=newField(document.getElementById('dg_fname').value.trim()||'Field from map',document.getElementById('dg_crs').value.trim(),document.getElementById('dg_units').value,document.getElementById('dg_dom').value)}
+ if(poly.length>2)F.outline={kind:'imported',buffer:F.outline?F.outline.buffer||1.5:1.5,poly};
+ const have=new Set(F.wells.filter(w=>w.n).map(w=>w.n));F.wells=F.wells.filter(w=>w.n||isFinite(w.x));wells.forEach(w=>{if(have.has(w.n)){const e=F.wells.find(q=>q.n===w.n);e.x=w.xy[0];e.y=w.xy[1]}else{const q=blankWell(F.layers.length);q.n=w.n;q.x=w.xy[0];q.y=w.xy[1];F.wells.push(q)}});
+ normField(F);document.getElementById('dig').style.display='none';
+ if(cur){WELLS=F.wells;buildGeom();tbl();fillZW();setupFill();save();draw()}else{addField(F)}}
+document.getElementById('dg_load').onclick=()=>{const f=document.getElementById('dg_file');f.value='';f.click()};
+document.getElementById('dg_file').onchange=ev=>{const f=ev.target.files&&ev.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{const im=new Image();im.onload=()=>{DG.img=im;DG.cal=[];DG.out=[];DG.wells=[];DG.auto=null;DG.tf=null;document.getElementById('dg_info').textContent=f.name+' ('+im.width+' x '+im.height+' px)';dgDraw()};im.src=String(rd.result)};rd.readAsDataURL(f)};
+document.getElementById('dg_cv').onclick=e=>{if(!DG.img)return;const mode=document.querySelector('input[name="dg_mode"]:checked').value,px=e.offsetX,py=e.offsetY;
+ if(mode==='cal'){const X=+document.getElementById('dg_x').value,Y=+document.getElementById('dg_y').value;if(document.getElementById('dg_x').value===''||document.getElementById('dg_y').value===''||!isFinite(X)||!isFinite(Y)){document.getElementById('err').textContent='Type the X and Y of the point first, then click it on the map.';return}DG.cal.push({px,py,X,Y});document.getElementById('dg_x').value='';document.getElementById('dg_y').value='';dgSolve()}
+ else if(mode==='out'){DG.out.push([px,py])}
+ else{const n=document.getElementById('dg_n').value.trim();if(!n){document.getElementById('err').textContent='Type the well name first, then click its symbol.';return}DG.wells.push({n,px,py});document.getElementById('dg_n').value=''}
+ document.getElementById('err').textContent='';dgDraw()};
+document.getElementById('dg_auto').onclick=dgAuto;
+document.getElementById('dg_undo').onclick=()=>{const mode=document.querySelector('input[name="dg_mode"]:checked').value;if(mode==='cal'){DG.cal.pop();dgSolve()}else if(mode==='out')DG.out.pop();else DG.wells.pop();dgDraw()};
+document.getElementById('dg_clear').onclick=()=>{const mode=document.querySelector('input[name="dg_mode"]:checked').value;if(mode==='cal'){DG.cal=[];DG.tf=null}else if(mode==='out'){DG.out=[];DG.auto=null}else DG.wells=[];dgDraw()};
+document.getElementById('dg_create').onclick=dgCreate;document.getElementById('dg_close').onclick=()=>{document.getElementById('dig').style.display='none'};
+document.getElementById('s_dig').onclick=()=>{document.getElementById('start').style.display='none';openDig()};
+document.getElementById('f_dig').onclick=openDig;
+
+function dataChecks(){const out=[],cnt={};WELLS.forEach(w=>{if(w.n)cnt[w.n]=(cnt[w.n]||0)+1});Object.keys(cnt).forEach(n=>{if(cnt[n]>1)out.push('Duplicate well name: '+n)});
+ WELLS.forEach(w=>{if(w.n&&!(isFinite(w.x)&&isFinite(w.y)))out.push(w.n+': missing X or Y');if(!w.n&&(isFinite(w.x)||w.t.some(v=>v!=null)))out.push('A row without a well name contains data');
+  if(w.n&&w.st!=='Vertical'&&!getPath(w))out.push(w.n+': status '+w.st+' but no path parameters (inclination, kick-off) or survey');
+  if(w.las&&w.las.measured&&(w.lref||'MD')==='TVDSS')out.push(w.n+': the LAS header says Measured Depth but the depth reference is TVDSS');
+  w.t.forEach((v,l)=>{if(v!=null&&v<0)out.push(w.n+': negative thickness in '+LAYS[l])})});
+ if(OUTKIND==='imported'&&OUT.length)WELLS.forEach(w=>{if(w.n&&isFinite(w.x)&&isFinite(w.y)&&!inside(wx(w),wy(w),OUT))out.push(w.n+': outside the field outline')});
+ LAYERS.forEach((La,l)=>{if(topKind(l)==='none')out.push(LAYS[l]+': no structural source (grid, well tops or calculated)');if(La.src==='calc'&&!topSurf(l))out.push(LAYS[l]+': set to calculated but the layer above or its thickness is missing')});
+ SEISL.forEach(sl=>{if(sl.on&&!sl.src)out.push('Seismic image line "'+sl.name+'": no image loaded');if(sl.on&&sl.src&&(!sl.a||!sl.b))out.push('Seismic image line "'+sl.name+'": choose wells A and B')});return out}
+document.getElementById('f_chk').onclick=()=>{const o=dataChecks();document.getElementById('chkout').innerHTML=o.length?'<b>'+o.length+' point(s) to check:</b><br>'+o.map(esc).join('<br>'):'No problems found.'};
+
+fillFL();boot();
+</script></body></html>
